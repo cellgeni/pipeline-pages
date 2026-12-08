@@ -1,6 +1,6 @@
 /* ────────────────────────────────────────────────────────────
    The framework's own guide: how a pipeline page is made, as a pipeline of six steps. Values from this
-   repository: skills/pipeline-docs-page/SKILL.md (the workflow), framework/design.md (§1 interview, §11 identity),
+   repository: skills/pipeline-pages/SKILL.md (the workflow), framework/design.md (§1 interview, §11 identity),
    framework/build.py, framework/checks/check.js and render.mjs, framework/PAGE-API.md. The excerpts in What you
    get are from examples/nf-scautoqc/, trimmed. Update them here when those change.
    ──────────────────────────────────────────────────────────── */
@@ -13,7 +13,7 @@ const CONFIG = {
    framework's core is a small input in the Build card. */
 const STAGES = [
   {t: "Inputs", s: "a pipeline's code, and the framework"},
-  {t: "With Claude", s: "the pipeline-docs-page skill"},
+  {t: "With Claude", s: "the pipeline-pages skill"},
   {t: "Build and check", s: "Python, and Chrome without a window"},
 ];
 const LAYOUT = {vertical: {}, rowTop: 62, rowGap: 22, sheetPad: 12};
@@ -50,8 +50,8 @@ const OVERVIEW = {
 const CHAPTERS = [
   { short: "Read", nodes: ["read"], tag: "with Claude",
     t: "Read the pipeline before asking anything",
-    p: "Claude, with the <code>pipeline-docs-page</code> skill, reads the entry workflows, the config, the process scripts, the input schema, the README and any docs. Every value the page will show comes from there: flags, defaults, resources, file names, columns.",
-    tags: [["tool", "Claude + pipeline-docs-page"], ["runs", "once per page, and when the pipeline changes"]],
+    p: "Claude, with the <code>pipeline-pages</code> skill, reads the entry workflows, the config, the process scripts, the input schema, the README and any docs. Every value the page will show comes from there: flags, defaults, resources, file names, columns.",
+    tags: [["tool", "Claude + pipeline-pages"], ["runs", "once per page, and when the pipeline changes"]],
     io: [["Runs", "the skill's first step (<code>SKILL.md</code>)"],
          ["Reads", "<code>main.nf</code>, <code>nextflow.config</code>, <code>modules/</code>, <code>bin/</code>, the input schema, <code>README.md</code>, <code>docs/</code>"],
          ["Writes", "nothing yet: what it learns becomes the questions"]],

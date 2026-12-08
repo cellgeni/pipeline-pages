@@ -1,5 +1,5 @@
 ---
-name: pipeline-docs-page
+name: pipeline-pages
 description: Build or revise a one-page interactive docs page for a data pipeline (Nextflow, Snakemake, WDL, CWL…) with the Cellgeni pipeline-page framework. The page has a compact numbered map of every step beside a step-by-step tour with small animated scenes, clickable input formats, a What you get section, a Run it command builder (and a Which mode? guide when the pipeline has analysis modes for different data), optional Find anything search, GitHub and Docs buttons, and the tool's own identity (an operation-motif glyph plus an accent/gold colour pair), AA-checked in light and dark. Use it whenever someone wants a docs page, explainer, walkthrough or visual guide for a pipeline or workflow repo, or a page "like scautoqc.html", and when editing or reviewing such a page (map, tour chapters, scenes, motif, colours, page.json) or the framework itself, even if they never say "framework". In a checkout of the CellGenIT pipelines site it adds the page to the site through a pull request; anywhere else it makes one standalone page. Not for README or Markdown docs, slide decks, or changes to the pipeline's own code.
 ---
 
@@ -105,8 +105,12 @@ page is theirs. Say which framework version built it (the footer shows it), so a
 5. **Settle the identity with rendered options (§11).** The operation motif is a glyph of what the tool
    *does*; the accent / gold pair comes from its logo or subject (plus an optional subject colour).
    Show them, don't describe them: copy `<fw>/tools/compare.html` next to the built page, write
-   `OPTIONS` with a frank verdict each, serve the folder and let the user pick. Put the pick in
-   `page.json` (`colors`, `favicon`) and `scenes.js` (`motifGlyph`, `motifMark`), then delete the shell.
+   `OPTIONS` with a frank verdict each, serve the folder and let the user pick. If you can't serve it
+   or the user can't open it, screenshot it in light and dark (`render.mjs <compare>.html --no-check
+   --shot <prefix>`) and show them the images. **The pick is the user's:** ask, with your recommendation
+   first, and wait for the answer. Don't choose for them to finish sooner, even when one option is
+   clearly best or is the one already built. Put the pick in `page.json` (`colors`, `favicon`) and
+   `scenes.js` (`motifGlyph`, `motifMark`). Delete the shell only after they have picked.
 
 6. **Verify by code and at the real size.**
    - `node <fw>/checks/render.mjs <page>.html --shot <prefix>`: exit 0 means no

@@ -7,7 +7,7 @@
     {
       "name": "pipeline-pages",
       "source": "./",
-      "description": "The pipeline-docs-page skill and the framework it builds with."
+      "description": "The pipeline-pages skill and the framework it builds with."
     }
   ]
 }

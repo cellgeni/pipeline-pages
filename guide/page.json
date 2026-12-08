@@ -1,18 +1,18 @@
 {
-  "id": "pipeline-docs-page",
-  "name": "pipeline-docs-page",
-  "description": "How pipeline guides are made with the pipeline-docs-page Claude skill and the framework it builds with, shown in the guides' own format.",
+  "id": "pipeline-pages",
+  "name": "pipeline-pages",
+  "description": "How pipeline guides are made with the pipeline-pages Claude skill and the framework it builds with, shown in the guides' own format.",
   "repo": "https://github.com/cellgeni/pipeline-pages",
   "docs": "",
   "links": [
     {
       "kind": "link",
-      "href": "https://github.com/cellgeni/pipeline-pages/releases/latest/download/pipeline-docs-page.zip",
+      "href": "https://github.com/cellgeni/pipeline-pages/releases/latest/download/pipeline-pages.zip",
       "title": "Download the skill, for claude.ai",
       "word": "Skill"
     }
   ],
-  "describes": "the pipeline-page framework 1.0.0 and the pipeline-docs-page skill, in this repository",
+  "describes": "the pipeline-page framework 1.0.0 and the pipeline-pages skill, in this repository",
   "public": false,
   "listed": false,
   "area": "Framework",

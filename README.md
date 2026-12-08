@@ -1,6 +1,6 @@
 # pipeline-pages
 
-A Claude skill, **pipeline-docs-page**, and the framework it builds with. Together they turn a data pipeline's
+A Claude skill, **pipeline-pages**, and the framework it builds with. Together they turn a data pipeline's
 repository (Nextflow, Snakemake, WDL, CWL…) into one interactive HTML page:
 - a map of every step beside a step-by-step tour;
 - its inputs and what you get;
@@ -22,7 +22,7 @@ The guide to how a page is made, in the same format: <https://cellgeni.github.io
 
 Then ask: *Make a docs page for ~/path/to/my-pipeline*.
 
-**In claude.ai:** download `pipeline-docs-page.zip` from the
+**In claude.ai:** download `pipeline-pages.zip` from the
 [latest release](https://github.com/cellgeni/pipeline-pages/releases/latest), and upload it under Settings →
 Capabilities → Skills.
 
@@ -38,7 +38,7 @@ pinned framework, and ends in a pull request (see its CONTRIBUTING.md).
 
 | | |
 |---|---|
-| `skills/pipeline-docs-page/` | the skill: SKILL.md |
+| `skills/pipeline-pages/` | the skill: SKILL.md |
 | `framework/` | the core (`src/`), the rules (`design.md`), the page API (`PAGE-API.md`), `build.py`, the checks, the changelog |
 | `examples/` | four worked examples, copies of CellGenIT pages; `tools/sync-examples.py` refreshes them |
 | `guide/` | the guide to how a page is made, itself a page |
@@ -52,7 +52,7 @@ Python 3.8+ (standard library only); Node 22+ and Chrome for the logos and the c
 python3 framework/build.py examples/nf-scautoqc -o dist/nf-scautoqc.html
 node framework/checks/render.mjs dist/nf-scautoqc.html                      # errors and checks, light and dark
 node framework/checks/render.mjs dist/nf-scautoqc.html --width 390 --height 844
-python3 framework/tools/package-skill.py                                    # dist/pipeline-docs-page.zip
+python3 framework/tools/package-skill.py                                    # dist/pipeline-pages.zip
 ```
 
 `dist/` is only for local builds and is never committed.
@@ -64,7 +64,7 @@ python3 framework/tools/package-skill.py                                    # di
   packages the skill.
 - **A push to `main`:** the same, then deploys them to <https://cellgeni.github.io/pipeline-pages/>, with the
   guide as the front page (`tools/build-site.py`).
-- **A tag `v<VERSION>`:** the same checks, then a GitHub release with `pipeline-docs-page.zip`. Its notes are
+- **A tag `v<VERSION>`:** the same checks, then a GitHub release with `pipeline-pages.zip`. Its notes are
   that version's section of `framework/CHANGELOG.md`, which must have its date, not "unreleased"
   (`tools/release-notes.py`).
 
@@ -74,7 +74,7 @@ python3 framework/tools/package-skill.py                                    # di
 2. The next push to `main` deploys the guide at <https://cellgeni.github.io/pipeline-pages/>.
 3. **For the first release,** change `## 1.0.0 · unreleased` in `framework/CHANGELOG.md` to the day's date, push,
    then tag and push the tag: `git tag v1.0.0 && git push origin v1.0.0`. The release appears under Releases with
-   `pipeline-docs-page.zip`, and the CellGenIT homepage's "Download the skill" link starts working.
+   `pipeline-pages.zip`, and the CellGenIT homepage's "Download the skill" link starts working.
 
 **Changing the framework:**
 1. Change `framework/src/`.

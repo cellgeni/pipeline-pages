@@ -25,7 +25,7 @@ def main():
     if "unreleased" in m.group(1):
         sys.exit(f"error: framework/CHANGELOG.md still says '## {version} · {m.group(1)}': give it the release date")
     print(f"Framework {version}, {m.group(1)}.\n\nIn Claude Code: `/plugin marketplace add cellgeni/pipeline-pages`, then "
-          f"`/plugin install pipeline-pages@cellgeni`. For claude.ai, upload `pipeline-docs-page.zip` (below) under "
+          f"`/plugin install pipeline-pages@cellgeni`. For claude.ai, upload `pipeline-pages.zip` (below) under "
           f"Settings → Capabilities → Skills.\n\n{m.group(2).strip()}\n")
 
 

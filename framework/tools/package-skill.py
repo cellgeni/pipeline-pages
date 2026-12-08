@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bundle the pipeline-docs-page skill with the framework into one zip, for claude.ai (Settings → Capabilities
+"""Bundle the pipeline-pages skill with the framework into one zip, for claude.ai (Settings → Capabilities
 → Skills → upload). In Claude Code, use the plugin instead: /plugin marketplace add cellgeni/pipeline-pages.
 
-    python3 framework/tools/package-skill.py         # -> dist/pipeline-docs-page.zip
+    python3 framework/tools/package-skill.py         # -> dist/pipeline-pages.zip
 
 The zip is self-contained: SKILL.md with its ${CLAUDE_PLUGIN_ROOT} paths made relative, framework/ and the
 worked example pages, from examples/ (refreshed from the CellGenIT site by tools/sync-examples.py). Nothing is copied by hand, so the zip never drifts from the repo."""
@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "pipeline-docs-page"
+NAME = "pipeline-pages"
 FRAMEWORK = ["README.md", "PAGE-API.md", "design.md", "CHANGELOG.md", "VERSION", "build.py", "src", "checks", "tools/compare.html"]
 EXAMPLES = ["nf-scautoqc", "nf-demultiplex-matfet", "nf-autoannotate", "nf-larry"]
 

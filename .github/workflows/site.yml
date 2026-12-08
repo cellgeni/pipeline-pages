@@ -2,7 +2,7 @@
 # Settings → Pages → Source: GitHub Actions. Nothing built is committed.
 #   pull request:      build, check every page, package the skill; nothing published
 #   push to main:      the same, then deploy the guide (front page) and the examples to Pages
-#   tag v<VERSION>:    the same checks, then a GitHub release with pipeline-docs-page.zip; its notes are the
+#   tag v<VERSION>:    the same checks, then a GitHub release with pipeline-pages.zip; its notes are the
 #                      version's framework/CHANGELOG.md section, which must be dated (not "unreleased")
 name: Site and release
 
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: skill
-          path: dist/pipeline-docs-page.zip
+          path: dist/pipeline-pages.zip
           retention-days: 14
 
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -88,4 +88,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/release-notes.py "$GITHUB_REF_NAME" > notes.md
-          gh release create "$GITHUB_REF_NAME" pipeline-docs-page.zip --title "pipeline-pages $GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" pipeline-pages.zip --title "pipeline-pages $GITHUB_REF_NAME" --notes-file notes.md

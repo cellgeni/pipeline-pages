@@ -48,12 +48,18 @@ version rules above apply.
   guide for your pipeline" (the skill) as a slim strip under the cards instead of the empty "More pipelines" card;
   under it, a draft "How the pipelines fit together" map (inputs, alignment, the four pipelines, each a link),
   folded away until opened; its icon is redrawn as an input file whose lines branch to three pipelines.
-- **The framework's own guide** (`pages/pipeline-docs-page/`): a short page in the same format on how a page is
+- **The framework's own guide** (`guide/`, the front page of `cellgeni.github.io/pipeline-pages/`): a short page in the same format on how a page is
   made: a pipeline's code and the framework as inputs, six steps (read, ask, write; build, logo and colours,
   check), what every page holds and the sections a pipeline gets for what it needs explaining (each with an
   example page), and the page folder and built files as outputs, with a screenshot of nf-scautoqc. The
   homepage's "Write a guide" strip links to it with a "See how a page is made" pill beside Download the skill. It is not a pipeline, so `page.json` says `"listed": false` and it gets no
   card or map entry.
+- **Its own repository, and one name:** the skill, the framework, the worked examples and the guide live in
+  `cellgeni/pipeline-pages`, a Claude Code plugin (`/plugin marketplace add cellgeni/pipeline-pages`, then
+  `/plugin install pipeline-pages@cellgeni`) with the skill zip on each release for claude.ai. The skill is
+  renamed **pipeline-pages** (it was pipeline-docs-page): `skills/pipeline-pages/`, `pipeline-pages.zip`. It
+  has two modes: in a checkout of a site with `"pr": true` in `site.json` (CellGenIT's) it adds the page
+  through a pull request; anywhere else it makes one standalone page.
 - **Sites, and neutral defaults** (`site.json`, PAGE-API): the core no longer writes CellGenIT's breadcrumb or
   the Sanger team line into every page. A folder with a `site.json` beside `pages/` is a site, and gives its
   pages their breadcrumb home and footer team (a page's own `page.json` still wins); a page outside a site has

@@ -1,6 +1,6 @@
-# pipeline-docs-page page
+# pipeline-pages page
 
-## 2026-12-08 · describes the pipeline-page framework 1.0.0 and the pipeline-docs-page skill · framework 1.0.0
+## 2026-12-08 · describes the pipeline-page framework 1.0.0 and the pipeline-pages skill · framework 1.0.0
 
 - **New page:** how the guides are made, in their own format. A six-step tour (read the pipeline, ask, write
   the page folder, build, pick the logo and colours, check), the two inputs (a pipeline's repository, the

@@ -1,4 +1,4 @@
-/* pipeline-docs-page: drawings. One scene per step and input (§6), the intro's four beats and the logo (§11).
+/* pipeline-pages: drawings. One scene per step and input (§6), the intro's four beats and the logo (§11).
    Built with kit(P) from framework/src/lib.js. Names in the drawings are nf-scautoqc's, as an example. */
 
 const T = (cls, x, y, s, extra = "") => `<text class="${cls}" x="${x}" y="${y}" ${extra}>${s}</text>`;
