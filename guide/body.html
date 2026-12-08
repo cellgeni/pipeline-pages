@@ -1,0 +1,78 @@
+<div class="hero">
+    <div class="eyebrow">Claude skill · page framework</div>
+    <h1>pipeline-docs-page</h1>
+    <p class="subtitle">How these guides are made, shown in their own format</p>
+    <p class="lede">Every guide on this site is made the same way. Claude, with the <code>pipeline-docs-page</code> skill, reads a
+      pipeline's code, asks you what the code can't say, and writes a folder of data and drawings. A small framework builds that
+      folder into one page and checks it. This page was made the same way.</p>
+  </div>
+  <div class="journey-wrap"><svg class="journey" id="journey" viewBox="0 0 1240 262" role="img" aria-label="A pipeline's code is read, questions are asked, a page folder is written, and one checked page comes out"></svg></div>
+  <div class="givget">
+    <div><div class="eyebrow">You give</div><h3>A pipeline's repository</h3>
+      <div class="mini-file"><b>my-pipeline/</b><br>main.nf,<br>nextflow.config,<br>modules/, bin/,<br>README.md</div>
+      <ul><li>Nextflow; the skill also reads Snakemake, WDL and CWL</li>
+        <li>A finished run's outputs, if you have one</li>
+        <li>Answers to a few questions</li></ul></div>
+    <div><div class="eyebrow">You run</div><h3>One skill</h3>
+      <pre class="cmd">/plugin marketplace add cellgeni/pipelines
+/plugin install pipeline-pages@cellgeni-pipelines
+
+Make a docs page for ~/path/to/my-pipeline</pre>
+      <p class="need">In Claude Code. In claude.ai, upload the skill's <a href="pipeline-docs-page.zip" download>zip</a> instead. To build a page
+        by hand: <code>python3 framework/build.py pages/&lt;pipeline&gt;</code>.</p></div>
+    <div><div class="eyebrow">You get</div><h3>One page</h3>
+      <ul><li class="out-file main"><code>dist/&lt;pipeline&gt;.html</code><span class="j-note">the page</span></li>
+        <li class="out-file"><code>pages/&lt;pipeline&gt;/</code><span class="j-note">its source</span></li>
+        <li class="out-file"><code>dist/index.html</code><span class="j-note">its homepage card</span></li>
+        <li class="out-file"><code>CHANGELOG.md</code><span class="j-note">what it describes</span></li></ul></div>
+  </div>
+
+  <!-- ───────────── Tour ───────────── -->
+  <section id="tour-section" style="margin-top:40px">
+    <div class="sec-head">
+      <div class="eyebrow">How a page is made, step by step</div>
+      <h2>Six steps, from code to page</h2>
+      <p>Click any box (an input shows what is read from it), or use <b>Back</b> / <b>Next</b>, the dots, or <kbd>←</kbd> <kbd>→</kbd>.
+        The first three happen in a conversation with Claude; the last three build, style and check the page.</p>
+    </div>
+    <div data-pd="tour"></div>
+  </section>
+
+  <!-- ───────────── What a page holds ───────────── -->
+  <section id="holds">
+    <div class="sec-head">
+      <div class="eyebrow">What a page holds</div>
+      <h2>The same core, then what the pipeline needs</h2>
+      <p>Every page has the same core, drawn by the framework from the page's data. The rest depends on what the pipeline
+        needs explaining: Claude proposes it while asking you, and adds only what helps someone run the pipeline or trust
+        its results. These are the four pages so far.</p>
+    </div>
+    <div class="holds">
+      <div class="h-core"><div class="eyebrow">Every page</div>
+        <ul><li><b>A map and a tour</b>: every step, then one at a time, each with a small drawing</li>
+          <li><b>Inputs</b>: click one to see its format</li>
+          <li><b>What you get</b>: every output, with a look inside the main ones</li>
+          <li><b>Run it</b>: a command builder, under the step each option changes</li></ul></div>
+      <div class="h-own">
+        <a class="h-ex" href="nf-demultiplex-matfet.html#which"><span class="h-when">With analysis modes</span>
+          <b>Which mode do I need?</b><span>A short guide to pick one, then a tour for each mode.</span><span class="h-on">nf-demultiplex-matfet →</span></a>
+        <a class="h-ex" href="nf-scautoqc.html#inside"><span class="h-when">A setting that changes the result</span>
+          <b>Explainers to step through</b><span>QC modes, cutoffs and gene choice, shown on a small simulated sample.</span><span class="h-on">nf-scautoqc →</span></a>
+        <a class="h-ex" href="nf-larry.html#evidence"><span class="h-when">Results to judge</span>
+          <b>Evidence, measured</b><span>Thresholds and clone confidence stepped through, then measured on a real run.</span><span class="h-on">nf-larry →</span></a>
+        <a class="h-ex" href="nf-autoannotate.html#find"><span class="h-when">Many options</span>
+          <b>Every flag, findable</b><span>A search of every option, under the step that reads it.</span><span class="h-on">nf-autoannotate →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── Outputs ───────────── -->
+  <section id="outputs">
+    <div class="sec-head">
+      <div class="eyebrow">Outputs</div>
+      <h2>What you get</h2>
+      <p>In the repository: the page's own folder, and the built pages in <code>dist/</code>. Click a file to see what it holds;
+        the examples are nf-scautoqc's.</p>
+    </div>
+    <div data-pd="outputs"></div>
+  </section>

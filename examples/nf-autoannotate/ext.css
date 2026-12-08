@@ -1,0 +1,4 @@
+/* nf-autoannotate: the operation motif (one cell, three labels on strings: one per tool, none forced to agree) */
+.motif .mg-tag  { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+.motif .mg-hole { fill: var(--surface); }
+.motif .mg-str  { fill: none; stroke: var(--accent); stroke-width: .9; }

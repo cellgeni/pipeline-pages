@@ -1,0 +1,13 @@
+{
+  "name": "cellgeni",
+  "owner": {
+    "name": "Cellular Genomics Informatics, Wellcome Sanger Institute"
+  },
+  "plugins": [
+    {
+      "name": "pipeline-pages",
+      "source": "./",
+      "description": "The pipeline-docs-page skill and the framework it builds with."
+    }
+  ]
+}

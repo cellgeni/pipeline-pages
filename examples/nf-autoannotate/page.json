@@ -1,0 +1,51 @@
+{
+  "id": "nf-autoannotate",
+  "name": "nf-autoannotate",
+  "description": "A step-by-step tour of nf-autoannotate: CellTypist, scANVI and Pan-Human Azimuth labels for every query cell.",
+  "repo": "https://github.com/cellgeni/nf-autoannotate",
+  "docs": "",
+  "links": [
+    {
+      "kind": "paper",
+      "href": "https://doi.org/10.1126/science.abl5197",
+      "title": "CellTypist: Domínguez Conde et al., Science 2022",
+      "word": "CellTypist"
+    },
+    {
+      "kind": "paper",
+      "href": "https://doi.org/10.15252/msb.20209620",
+      "title": "scANVI: Xu et al., Molecular Systems Biology 2021",
+      "word": "scANVI"
+    },
+    {
+      "kind": "method",
+      "href": "https://github.com/satijalab/panhumanpy",
+      "title": "panhumanpy: Pan-Human Azimuth, Satija lab",
+      "word": "Azimuth"
+    }
+  ],
+  "describes": "nf-autoannotate, branch main (d45b048), container autoannotate-0.1.0",
+  "public": false,
+  "area": "Annotation",
+  "kind": "single-cell annotation",
+  "summary": "CellTypist, scANVI and Pan-Human Azimuth labels for every query cell.",
+  "sources": "Values on this page come from <code>main.nf</code>, <code>nextflow.config</code> and <code>scripts/</code>.",
+  "credit": "Made by Batuhan Cakir using Claude Opus 5.5.",
+  "colors": {
+    "light": {
+      "accent": "#536521",
+      "accent-2": "#617629",
+      "accent-soft": "#eef1e2",
+      "gold": "#8c6014",
+      "gold-soft": "#f4ead6"
+    },
+    "dark": {
+      "accent": "#b4c67a",
+      "accent-2": "#c6d495",
+      "accent-soft": "#2b3120",
+      "gold": "#d9a54a",
+      "gold-soft": "#33291a"
+    }
+  },
+  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'><path d='M13.4 22 C17 22 17 9 21 9 M13.4 22 H21 M13.4 22 C17 22 17 35 21 35' fill='none' stroke='#536521' stroke-width='1.3'/><circle cx='9' cy='22' r='4.6' fill='#536521'/><path d='M21 9 L24.5 5.5 H35.6 Q37 5.5 37 6.9 V11.1 Q37 12.5 35.6 12.5 H24.5 Z' fill='#eef1e2' stroke='#536521' stroke-width='1.3'/><path d='M21 22 L24.5 18.5 H35.6 Q37 18.5 37 19.9 V24.1 Q37 25.5 35.6 25.5 H24.5 Z' fill='#eef1e2' stroke='#536521' stroke-width='1.3'/><path d='M21 35 L24.5 31.5 H35.6 Q37 31.5 37 32.9 V37.1 Q37 38.5 35.6 38.5 H24.5 Z' fill='#eef1e2' stroke='#536521' stroke-width='1.3'/></svg>"
+}

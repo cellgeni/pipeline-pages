@@ -1,0 +1,38 @@
+{
+  "id": "nf-demultiplex-matfet",
+  "name": "nf-demultiplex-matfet",
+  "description": "A step-by-step tour of the nf-demultiplex-matfet pipeline: pregnancy mode and fetal mode.",
+  "repo": "https://github.com/cellgeni/nf-demultiplex-matfet",
+  "docs": "",
+  "links": [
+    {
+      "kind": "method",
+      "href": "https://github.com/cellgeni/nf-demultiplex-matfet/blob/fetal-mode/docs/fetal_mode_design.md",
+      "title": "fetal mode design document"
+    }
+  ],
+  "describes": "nf-demultiplex-matfet, branch main (3832e4b)",
+  "public": false,
+  "area": "Genotyping",
+  "kind": "single-cell genotyping",
+  "summary": "Maternal/fetal demultiplexing of single-cell samples, in pregnancy or fetal-tissue mode.",
+  "sources": "Values on this page come from <code>main.nf</code>, <code>nextflow.config</code>, <code>conf/base.config</code>, <code>conf/sanger.config</code>, <code>modules/local/</code>, <code>bin/*.py</code> and the repository's docs (branch <code>main</code>, 3832e4b).",
+  "credit": "Made by Batuhan Cakir using Claude Opus 5.5.",
+  "colors": {
+    "light": {
+      "accent": "#983a5c",
+      "accent-2": "#ab4a6d",
+      "accent-soft": "#f5e8ed",
+      "gold": "#8c6014",
+      "gold-soft": "#f4ead6"
+    },
+    "dark": {
+      "accent": "#e59bb5",
+      "accent-2": "#efb4c8",
+      "accent-soft": "#3a2129",
+      "gold": "#d9a54a",
+      "gold-soft": "#33291a"
+    }
+  },
+  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'><circle cx='9' cy='14' r='3.4' fill='#983a5c'/><circle cx='16.5' cy='11' r='3.4' fill='#983a5c'/><circle cx='12' cy='21' r='3.4' fill='#983a5c'/><circle cx='19.5' cy='18' r='3.4' fill='#983a5c'/><circle cx='8.5' cy='28' r='3.4' fill='#983a5c'/><circle cx='16' cy='25.5' r='3.4' fill='#983a5c'/><circle cx='13.5' cy='32.5' r='3.4' fill='#983a5c'/><line x1='25.5' y1='9' x2='25.5' y2='35' stroke='#858990' stroke-width='1'/><circle cx='32.5' cy='22' r='3.4' fill='#fffdf9' stroke='#9a5b12' stroke-width='.9' stroke-dasharray='1.7 1.1'/></svg>"
+}

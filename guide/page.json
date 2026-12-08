@@ -1,0 +1,42 @@
+{
+  "id": "pipeline-docs-page",
+  "name": "pipeline-docs-page",
+  "description": "How the CellGenIT pipeline guides are made: the pipeline-docs-page Claude skill and the framework it builds with, shown in the guides' own format.",
+  "repo": "https://github.com/cellgeni/pipeline-pages",
+  "docs": "",
+  "links": [
+    {
+      "kind": "link",
+      "href": "pipeline-docs-page.zip",
+      "title": "Download the skill, for claude.ai",
+      "word": "Skill"
+    }
+  ],
+  "describes": "the pipeline-page framework 1.0.0 and the pipeline-docs-page skill, in this repository",
+  "public": false,
+  "listed": false,
+  "area": "Framework",
+  "kind": "Claude skill · page framework",
+  "summary": "How these guides are made: a Claude skill reads a pipeline and writes a page folder, and a small framework builds and checks it.",
+  "credit": "Made by Batuhan Cakir using Claude Opus 5.5.",
+  "colors": {
+    "light": {
+      "accent": "#424956",
+      "accent-2": "#535b69",
+      "accent-soft": "#eceef1"
+    },
+    "dark": {
+      "accent": "#c3c9d3",
+      "accent-2": "#d3d8e0",
+      "accent-soft": "#2a2e35"
+    }
+  },
+  "assets": [
+    {
+      "src": "assets/page.jpg",
+      "as": "page",
+      "inline": true
+    }
+  ],
+  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'><rect x='3' y='13' width='10' height='2.8' rx='1.4' fill='#8a909a'/><rect x='3' y='19' width='7' height='2.8' rx='1.4' fill='#8a909a'/><rect x='3' y='25' width='9' height='2.8' rx='1.4' fill='#8a909a'/><rect x='3' y='31' width='6' height='2.8' rx='1.4' fill='#8a909a'/><rect x='19' y='5' width='18' height='34' rx='3.5' fill='#f4f5f7' stroke='#424956' stroke-width='1.8'/><path d='M25 12 V32' stroke='#424956' stroke-width='1.6'/><circle cx='25' cy='12' r='2.6' fill='#424956'/><circle cx='25' cy='22' r='2.6' fill='#424956'/><circle cx='25' cy='32' r='2.6' fill='#b07a1c'/><rect x='29.5' y='10.8' width='5' height='2.4' rx='1.2' fill='#8a909a'/><rect x='29.5' y='20.8' width='5' height='2.4' rx='1.2' fill='#8a909a'/><rect x='29.5' y='30.8' width='5' height='2.4' rx='1.2' fill='#8a909a'/></svg>"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "pipeline-pages",
+  "version": "1.0.0",
+  "description": "Build an interactive one-page guide for a data pipeline: a map of every step, a step-by-step tour, its outputs and a command builder, in one HTML file. Standalone anywhere; through a pull request in a site such as CellGenIT's.",
+  "author": {
+    "name": "Cellular Genomics Informatics, Wellcome Sanger Institute"
+  },
+  "repository": "https://github.com/cellgeni/pipeline-pages"
+}

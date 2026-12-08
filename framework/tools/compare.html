@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options · PIPELINE (throwaway)</title>
+<!-- Rendered-options shell (reference/design.md §1): the real page in a frame per option, light and dark
+     side by side, each option with what it changes and an honest verdict. A throwaway: copy it next to the
+     page, fill CONFIG and OPTIONS, serve the folder over http (frames must be same-origin, so file:// won't
+     do), let the user pick in chat, apply the pick to the page, then delete this file. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2eb; --surface: #fffdf9; --surface-2: #f0ebe1; --line: #e2dbcd; --line-2: #d3cab8;
+  --ink: #1e2226; --ink-2: #464c53; --muted: #666a71;
+  --accent: #2d5f5d; --accent-soft: #e2edea; --warn: #9a5b12; --warn-soft: #fbefd9;
+  --shadow: 0 1px 2px rgba(40,32,20,.05), 0 4px 14px rgba(40,32,20,.05);
+  --serif: "Newsreader", Georgia, serif; --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #141618; --surface: #1b1e21; --surface-2: #22262a; --line: #2d3236; --line-2: #3a4045;
+  --ink: #ece8df; --ink-2: #c3beb4; --muted: #8e918f;
+  --accent: #7fb7b1; --accent-soft: #1f3331; --warn: #e2a65b; --warn-soft: #34281a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+  color-scheme: dark;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+.page { max-width: 1320px; margin: 0 auto; padding: 0 40px 64px; }
+code { font: 12.5px var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0 6px; gap: 16px; }
+.brand { font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.throw { font: 600 12px var(--sans); color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 4px 11px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sec-head { max-width: 820px; margin: 26px 0 18px; }
+h2 { font: 500 34px/1.15 var(--serif); margin: 6px 0 8px; }
+.sec-head p { margin: 0; color: var(--ink-2); }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar > div { display: flex; align-items: center; gap: 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; background: var(--surface-2); }
+.seg button { font: 600 12.5px var(--sans); border: 0; background: transparent; color: var(--ink-2); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.seg button.on { background: var(--accent); color: var(--surface); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 22px 20px; margin-top: 22px; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 6px 30px; margin-bottom: 14px; }
+.head h3 { font: 500 26px/1.15 var(--serif); margin: 4px 0 6px; }
+.head h3 .k { color: var(--accent); margin-right: 8px; }
+.head h3 .sub { color: var(--muted); }
+.head ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; }
+.why { align-self: start; font-size: 13.5px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+.why b { color: var(--ink); }
+.sw { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.sw span { display: inline-flex; align-items: center; gap: 6px; font: 11.5px var(--mono); color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 2px 9px 2px 3px; }
+.sw i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid var(--line-2); }
+.frames { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.row.big .frames { grid-template-columns: minmax(0, 1fr); }
+.fr .lab { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.fr .lab b { font-weight: 600; color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+.fr .lab button { font: 600 12px var(--sans); color: var(--accent); background: none; border: 0; cursor: pointer; padding: 0; }
+.vp { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface-2); }
+.vp iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.row.big .vp iframe { pointer-events: auto; }
+.err { color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 18px; }
+@media (max-width: 900px) { .page { padding: 0 16px 48px; } .head, .frames { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+/* ───────────── Fill these in ───────────── */
+const CONFIG = {
+  page: "template.html",                       // the real page, relative to this file
+  name: "PIPELINE",
+  eyebrow: "Identity options",
+  question: "What should make this page clearly PIPELINE's own?",
+  regions: [["top", "Top", null], ["tour", "Tour", "#tour"], ["details", "Tour text", "#tour .tour-nav"]],   // [key, label, selector scrolled to]
+};
+/* One entry per option. Option 0 is the page as it is, for reference.
+   css   : added to the framed page as is. The shell sets data-theme on the frame's <html>, so dark
+           overrides go under :root[data-theme="dark"] (no media query needed).
+   apply : (win, doc) => {}, runs in the framed page after load: insert a motif, swap a function, etc.
+   sw    : swatches, [token, "light / dark"].
+   what  : what the option changes, in a few bullets.  v: the verdict, honest, one bold claim first. */
+const OPTIONS = [
+  {id: "0", k: "Now", t: "The page as it is", sub: "reference",
+   what: ["Shared defaults: deep teal accent, ochre gold."],
+   v: "<b>EXAMPLE: the verdict on the current state.</b> What works, what is missing."},
+  {id: "1", k: "1", t: "Tool colours", sub: "EXAMPLE: a pair from the tool's logo",
+   sw: [["--accent", "#3d707f / #8cc0cf"], ["--gold", "#766917 / #e8d75a"]],
+   css: `:root { --accent: #3d707f; --accent-2: #447a8b; --accent-soft: #e9efef; --gold: #766917; --gold-soft: #f9f3d9; }
+         :root[data-theme="dark"] { --accent: #8cc0cf; --accent-2: #a9d3df; --accent-soft: #2c363b; --gold: #e8d75a; --gold-soft: #363628; }`,
+   what: ["Only <code>--accent</code> / <code>--gold</code> change; AA-checked in both themes."],
+   v: "<b>EXAMPLE: a strength.</b> And the honest cost, including when it is not worth it."},
+];
+
+/* ───────────── The shell ───────────── */
+const S = {at: CONFIG.regions[0][0], s: 0}, page = document.getElementById("page");
+let STEPS = [];                                 // [chapter, part, label], read from the first frame's CHAPTERS
+page.innerHTML = `
+  <header class="top"><div class="brand">${CONFIG.name}</div><span class="throw">Throwaway comparison · deleted once you pick</span></header>
+  <div class="sec-head"><div class="eyebrow">${CONFIG.eyebrow}</div><h2>${CONFIG.question}</h2>
+    <p>Each frame is the real page with one option applied, shown as one 1440 × 900 screen, light on the left and dark on the right.
+      Pick a part of the page and a tour step below; every frame follows. <b>Enlarge</b> shows one option full width, where you can click through it.</p></div>
+  <div class="bar">
+    <div><span class="eyebrow">Show</span><div class="seg" id="at">${CONFIG.regions.map(([k, n]) => `<button type="button" data-at="${k}" class="${k === S.at ? "on" : ""}">${n}</button>`).join("")}</div></div>
+    <div id="stepWrap" hidden><span class="eyebrow">Tour step</span><div class="seg" id="step"></div></div>
+  </div>
+  ${OPTIONS.map(o => `<div class="row" id="opt-${o.id}">
+    <div class="head">
+      <div><h3><span class="k">${o.k}</span>${o.t}<span class="sub"> · ${o.sub}</span></h3>
+        <ul>${o.what.map(w => `<li>${w}</li>`).join("")}</ul>
+        ${o.sw ? `<div class="sw">${o.sw.map(([n, v]) => { const [l, d] = v.split(" / ");
+          return `<span><i style="background:linear-gradient(135deg, ${l} 50%, ${d} 50%)"></i>${n} ${v}</span>`; }).join("")}</div>` : ""}</div>
+      <div class="why">${o.v}</div>
+    </div>
+    <div class="frames">${["light", "dark"].map(th => `<div class="fr">
+      <div class="lab"><b>${th}</b><button type="button" data-big="${o.id}">enlarge</button></div>
+      <div class="vp"><iframe title="Option ${o.k}, ${th}" src="${CONFIG.page}?compare=${o.id}&theme=${th}" data-opt="${o.id}" data-theme="${th}" tabindex="-1"></iframe></div></div>`).join("")}</div>
+  </div>`).join("")}`;
+
+const frames = [...document.querySelectorAll(".vp iframe")];
+function prepare(f) {                           // apply the option and theme inside the frame
+  let win, doc;
+  try { win = f.contentWindow; doc = f.contentDocument; doc.documentElement; } catch (e) { win = null; }
+  if (!win || !doc) {
+    if (!document.querySelector(".err")) page.querySelector(".bar").insertAdjacentHTML("afterend",
+      `<div class="err">The frames can't be reached. Serve this folder over http (for example <code>python3 -m http.server</code>) so the page and this shell share an origin.</div>`);
+    return;
+  }
+  const o = OPTIONS.find(x => x.id === f.dataset.opt);
+  doc.documentElement.dataset.theme = f.dataset.theme;
+  try { win.eval("typeof syncTheme === 'function' && syncTheme()"); } catch (e) {}   // the theme button's icon
+  doc.head.insertAdjacentHTML("beforeend", `<style>html, body { overflow: hidden !important; } ${o.css || ""}</style>`);
+  if (o.apply) o.apply(win, doc);
+  if (!STEPS.length) readSteps(win);
+  view(f);
+}
+function readSteps(win) {
+  let ch; try { ch = win.eval("typeof CHAPTERS === 'undefined' ? null : CHAPTERS"); } catch (e) { ch = null; }
+  if (!ch) return;
+  STEPS = ch.flatMap((c, i) => (c.parts || [c]).map((p, j) => [i, j, `${i + 1}${c.parts ? "." + (j + 1) : ""} ${p.label || c.short}`]));
+  const el = document.getElementById("step");
+  el.innerHTML = STEPS.map(([, , n], k) => `<button type="button" data-s="${k}" class="${k === S.s ? "on" : ""}">${n}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { S.s = +b.dataset.s; mark("step", b); frames.forEach(view); });
+  document.getElementById("stepWrap").hidden = false;
+}
+function view(f) {                              // scroll the frame to the region and open the tour step
+  let win, doc; try { win = f.contentWindow; doc = f.contentDocument; } catch (e) { return; }
+  if (!doc || !doc.body) return;
+  try { if (STEPS.length) win.goStep(STEPS[S.s][0], STEPS[S.s][1]); } catch (e) {}
+  const sel = CONFIG.regions.find(r => r[0] === S.at)[2], el = sel && doc.querySelector(sel);
+  win.scrollTo(0, el ? el.getBoundingClientRect().top + win.scrollY - 18 : 0);
+}
+const mark = (id, b) => document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b));
+document.querySelectorAll("#at button").forEach(b => b.onclick = () => { S.at = b.dataset.at; mark("at", b); frames.forEach(view); });
+document.querySelectorAll("[data-big]").forEach(b => b.onclick = () => {
+  const row = document.getElementById("opt-" + b.dataset.big), big = row.classList.toggle("big");
+  row.querySelectorAll("[data-big]").forEach(x => x.textContent = big ? "shrink" : "enlarge"); fit();
+});
+frames.forEach(f => f.addEventListener("load", () => { prepare(f); f.contentDocument?.fonts?.ready.then(() => view(f)); }));
+const fit = () => frames.forEach(f => f.style.transform = `scale(${f.parentElement.clientWidth / 1440})`);
+new ResizeObserver(fit).observe(page); fit();
+</script>
+</body>
+</html>

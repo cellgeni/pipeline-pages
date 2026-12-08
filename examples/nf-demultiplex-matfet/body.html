@@ -1,0 +1,68 @@
+<div class="hero">
+    <div class="eyebrow">Nextflow pipeline · single-cell genotyping</div>
+    <h1>nf-demultiplex-matfet</h1>
+    <p class="subtitle">Maternal/fetal demultiplexing of single-cell samples</p>
+    <p class="lede">It tells maternal and fetal cells apart by their genotypes, with no maternal sample needed. Pregnancy samples, where both contribute many cells, are split with Souporcell once per pregnancy. Fetal tissue, where maternal cells are rare, is scored cell by cell against the fetus's own genotype.</p>
+  </div>
+  <div class="journey-wrap"><svg class="journey" id="journey" viewBox="0 0 1240 262" role="img" aria-label="Libraries go in, alleles are counted per cell, cells are compared by genotype, and every cell comes out with a maternal or fetal label"></svg></div>
+  <div class="givget">
+    <div><div class="eyebrow">You give</div><h3>One samplesheet</h3>
+      <div class="mini-file"><b>samplesheet.csv</b><br>group_id, sample_id,<br>bam, barcodes, expression</div>
+      <ul><li><code>group_id</code>: one pregnancy, or one fetus in fetal mode</li>
+        <li><code>bam</code>, <code>barcodes</code>, <code>expression</code>: CellRanger or STARsolo outputs</li>
+        <li>Optional <code>souporcell_dir</code>, <code>cellsnp_dir</code>: reuse an earlier run</li></ul></div>
+    <div><div class="eyebrow">You run</div><h3>One command</h3>
+      <pre class="cmd">nextflow run /path/to/nf-demultiplex-matfet/main.nf \
+    --input actions/samplesheet.csv \
+    --outdir results \
+    -profile sanger \
+    -resume</pre>
+      <p class="need">On the Sanger farm (LSF), with Singularity always on. Add <code>--mode fetal</code> for fetal tissue. Build your own command under <a href="#modes">Run it</a>.</p></div>
+    <div><div class="eyebrow">You get</div><h3>A label for every cell</h3>
+      <ul><li class="out-file main"><code>reports/&lt;group_id&gt;.html</code><span class="j-note">read it first</span></li>
+        <li class="out-file"><code>&lt;sample_id&gt;/cell_assignments.tsv.gz</code><span class="j-note">pregnancy</span></li>
+        <li class="out-file"><code>&lt;sample_id&gt;/fetal_mode_cells.tsv.gz</code><span class="j-note">fetal</span></li>
+        <li class="out-file"><code>fetal/souporcell_check/</code><span class="j-note">fetal</span></li></ul></div>
+  </div>
+
+  <!-- ───────────── Which mode ───────────── -->
+  <section id="which" style="margin-top:40px">
+    <div class="sec-head">
+      <div class="eyebrow">Before you start</div>
+      <h2>Which mode do I need?</h2>
+      <p>It depends on the share of maternal cells you expect. The two modes are separate runs. Your pick sets the tour, the outputs and the command below.</p>
+    </div>
+    <div data-pd="which"></div>
+  </section>
+
+  <!-- ───────────── Tour ───────────── -->
+  <section id="tour-section">
+    <div class="sec-head">
+      <div class="eyebrow">The pipeline, step by step</div>
+      <h2>Two modes, one tour each</h2>
+      <p>Click any box (an input shows its format), or use <b>Back</b> / <b>Next</b>, the dots, or <kbd>←</kbd> <kbd>→</kbd>.
+        Each mode has its own map, top to bottom, with each step's number in that mode's tour; <b>Mode</b> above it switches. Stacked boxes run once per library or batch, in parallel.</p>
+    </div>
+
+    <div data-pd="tour"></div>
+  </section>
+
+  <!-- ───────────── Outputs ───────────── -->
+  <section id="results">
+    <div class="sec-head">
+      <div class="eyebrow">Outputs</div>
+      <h2>What you get</h2>
+      <p>Under <code>--outdir</code>. Start with the report; click a file to see what it holds and which step makes it.</p>
+    </div>
+    <div data-pd="outputs"></div>
+  </section>
+
+  <!-- ───────────── Run it ───────────── -->
+  <section id="modes">
+    <div class="sec-head">
+      <div class="eyebrow">Run it</div>
+      <h2>Build your command</h2>
+      <p>Tick the options you need and copy the command. Only options read by a step that runs in this mode are offered; required ones are locked on.</p>
+    </div>
+    <div data-pd="run"></div>
+  </section>

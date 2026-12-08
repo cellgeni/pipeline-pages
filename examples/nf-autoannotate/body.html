@@ -1,0 +1,74 @@
+<div class="hero">
+    <div class="eyebrow">Nextflow pipeline · single-cell annotation</div>
+    <h1>nf-autoannotate</h1>
+    <p class="subtitle">Annotate a query <code style="font-size:.7em">.h5ad</code> dataset with three independent methods</p>
+    <p class="lede">It trains <a href="https://doi.org/10.1126/science.abl5197">CellTypist</a> (Domínguez Conde et al., 2022) and
+      <a href="https://doi.org/10.15252/msb.20209620">scANVI</a> (Xu et al., 2021) on your labelled reference once, maps any number of
+      query objects onto them, adds <a href="https://github.com/satijalab/panhumanpy">Pan-Human Azimuth</a> as a reference-free third
+      opinion, and writes all three back into each query with a per-cluster summary.</p>
+  </div>
+  <div class="journey-wrap"><svg class="journey" id="journey" viewBox="0 0 1240 262" role="img" aria-label="From a labelled reference to three labels on every query cell, in four beats"></svg></div>
+  <div class="givget">
+    <div><div class="eyebrow">You give</div><h3>Two kinds of <code style="font-size:.62em">.h5ad</code></h3>
+      <div class="mini-file"><b>my-run.params.yml</b><br>ref_h5ad: reference.h5ad<br>ref_label_col: cell_type<br>query_h5ad: queries/*.h5ad<br>project_tag: my_run</div>
+      <ul><li>a <b>reference</b> with cell-type labels in <code>obs</code></li>
+          <li>one or more <b>queries</b> with raw counts in <code>X</code> and clusters in <code>obs['leiden']</code></li></ul></div>
+    <div><div class="eyebrow">You run</div><h3>One command</h3>
+      <pre class="cmd">module load cellgen/nextflow
+nextflow run main.nf \
+  -params-file my-run.params.yml</pre>
+      <p class="need">Runs on the Sanger farm (LSF, Singularity); scANVI steps go to the <code>gpu</code> queue. Start from
+        <code>examples/autoannotate.params.yml</code>, or build your own command under <a href="#modes">Run it</a>.</p></div>
+    <div><div class="eyebrow">You get, per query</div><h3>Your object, annotated</h3>
+      <ul><li class="out-file main"><code>&lt;project_tag&gt;.&lt;sample_id&gt;.annotated.h5ad</code></li>
+          <li class="out-file"><code>…cluster_annotation_summary.csv</code><span class="j-note">per cluster</span></li>
+          <li class="out-file"><code>…cluster_marker_genes.tsv</code><span class="j-note">+ dotplot</span></li>
+          <li class="out-file"><code>…&lt;tool&gt;_predictions.csv</code><span class="j-note">one per tool</span></li>
+          <li class="out-file"><code>celltypist_model.pkl</code><span class="j-note">+ scanvi_model/, reusable</span></li></ul></div>
+  </div>
+
+  <!-- ───────────── Tour ───────────── -->
+  <section id="tour-section" style="margin-top:40px">
+    <div class="sec-head">
+      <div class="eyebrow">The pipeline, step by step</div>
+      <h2>Validate, train once, annotate every query three ways, merge</h2>
+      <p>Click any box on the map (an input file shows its format), or use <b>Back</b> / <b>Next</b>, the dots, or <kbd>←</kbd> <kbd>→</kbd>.
+        The number on a box is its step. The reference's side runs down the left, the query's down the right, and each tool annotates
+        under its own model. Stacked boxes run once per query, all queries in parallel; single boxes run once for the whole run.
+        The small files in a box are optional inputs read by that step; the dashed one is only for <code>-entry ANNOTATE_WITH_MODELS</code>.</p>
+    </div>
+    <div data-pd="tour"></div>
+  </section>
+
+  <!-- ───────────── What you get ───────────── -->
+  <section id="outputs">
+    <div class="sec-head">
+      <div class="eyebrow">What you get</div>
+      <h2>Your query, annotated, with every tool's table beside it</h2>
+      <p>Everything lands in <code>--outdir</code>, by default <code>autoannotate-results-&lt;project_tag&gt;/</code>. Models and the reference checks
+        sit at the top, and each query gets its own folder. Pick a file to see what it holds and which step writes it.</p>
+    </div>
+    <div data-pd="outputs"></div>
+  </section>
+
+  <!-- ───────────── Run it ───────────── -->
+  <section id="modes">
+    <div class="sec-head">
+      <div class="eyebrow">Run it</div>
+      <h2>Train and annotate, train only, or annotate from models you already have</h2>
+      <p><code>-entry</code> picks the workflow; leave it out for the default. Pick one, then tick options: the steps follow your
+        <code>--tools</code>, pretrained models and <code>--merge_annotations</code>, and the command updates as you go.
+        Only options read by a step that runs in that workflow are offered; required ones are locked on.</p>
+    </div>
+    <div data-pd="run"></div>
+  </section>
+
+  <!-- ───────────── Find anything ───────────── -->
+  <section id="find">
+    <div class="sec-head">
+      <div class="eyebrow">Find anything</div>
+      <h2>Every flag, under the step that reads it</h2>
+      <p>Press <kbd>/</kbd> anywhere to search, <kbd>↑</kbd> <kbd>↓</kbd> to move; a flag opens in place, and the map shows the steps that read it. Click a step on the map for its flags. Columns, files and steps are found too, each with a link to where the page explains it.</p>
+    </div>
+    <div data-pd="find"></div>
+  </section>

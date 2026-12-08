@@ -1,0 +1,87 @@
+<div class="hero">
+    <div class="eyebrow">Nextflow pipeline · single-cell RNA-seq</div>
+    <h1>nf-scautoqc</h1>
+    <p class="subtitle">Nextflow implementation of the scAutoQC pipeline</p>
+    <p class="lede">scAutoQC, built for the pan-gastrointestinal cell atlas in <a href="https://doi.org/10.1038/s41586-024-07571-1">Oliver et al., 2024</a>,
+      cleans single-cell and single-nucleus RNA-seq without fixed, hand-tuned cutoffs. nf-scautoqc runs it at scale with Nextflow:</p>
+  </div>
+  <div class="journey-wrap"><svg class="journey" id="journey" viewBox="0 0 1240 262" role="img" aria-label="One sample's cells through the pipeline: droplets, QC per sample, pooling, integration"></svg></div>
+  <div class="givget">
+    <div><div class="eyebrow">You give</div><h3>One sample sheet</h3>
+      <div class="mini-file"><b>samples.csv</b><br>sampleID,<br>path_to_starsolo,<br>path_to_cellbender,<br>cell_or_nuclei</div>
+      <ul><li>STARsolo or Cell Ranger output per sample</li><li>CellBender output (recommended)</li></ul></div>
+    <div><div class="eyebrow">You run</div><h3>One command</h3>
+      <pre class="cmd">nextflow run cellgeni/nf-scautoqc -r main \
+  -profile singularity \
+  -entry all \
+  --SAMPLEFILE samples.csv \
+  --batch_key sampleID</pre>
+      <p class="need">Every sample runs in parallel on the cluster; the last step needs a GPU (or stop before it with <code>-entry until_integrate</code>). Build your own command under <a href="#modes">Run it</a>.</p></div>
+    <div><div class="eyebrow">You get</div><h3>Clean, integrated cells</h3>
+      <ul><li class="out-file main"><code>scautoqc_integrated.h5ad</code></li><li class="out-file"><code>scautoqc_pooled.h5ad</code><span class="j-note">every cell, every flag</span></li>
+        <li class="out-file"><code>qc_thresholds.csv</code></li><li class="out-file"><code>2_qc_plots_individual/</code><span class="j-note">per sample</span></li></ul></div>
+  </div>
+
+  <!-- ───────────── Tour ───────────── -->
+  <section id="tour-section" style="margin-top:40px">
+    <div class="sec-head">
+      <div class="eyebrow">The pipeline, step by step</div>
+      <h2>Six steps: each sample on its own, then all together</h2>
+      <p>Click any box on the map (an input file shows its format), or use <b>Back</b> / <b>Next</b>, the dots, or <kbd>←</kbd> <kbd>→</kbd>.
+        The number on a box is its step. Stacked boxes run once per sample, all samples in parallel; single boxes run once for the whole run.
+        Dashed means outside the recommended setup (STARsolo plus CellBender) or only in <code>subset</code> mode. Pick your input setup below: the whole page follows it.</p>
+    </div>
+
+    <div class="setup-bar" id="setupBar" role="group" aria-label="Input setup shown on this page">
+      <div class="grp"><span>Counts from</span><div class="seg" id="setupAligner" role="radiogroup" aria-label="Counts from"></div></div>
+      <div class="grp"><span>CellBender</span><div class="seg" id="setupCb" role="radiogroup" aria-label="CellBender"></div></div>
+      <span class="state" id="setupState" aria-live="polite"></span>
+    </div>
+
+    <div data-pd="tour"></div>
+  </section>
+
+  <!-- ───────────── What you get (§8) ───────────── -->
+  <section id="outputs">
+    <div class="sec-head">
+      <div class="eyebrow">Outputs</div>
+      <h2>What you get</h2>
+      <p>Everything lands in <code>scautoqc-results-&lt;project_tag&gt;/</code> in the folder you launched from; the numbers in the
+        folder names match the step that wrote them. Start with the file marked “read first”; click a file to see what it holds and which step makes it.</p>
+    </div>
+    <div data-pd="outputs"></div>
+  </section>
+
+  <!-- ───────────── Run it (§4): entry points + command builder ───────────── -->
+  <section id="modes">
+    <div class="sec-head">
+      <div class="eyebrow">Run it</div>
+      <h2>Run the whole thing, or only the part you need</h2>
+      <p>The <code>-entry</code> flag picks a workflow. Each one runs some of the same steps, so you can check QC first,
+        then pool and integrate later without repeating the per-sample work. Pick one, tick the options you need and copy the command.
+        Only options read by a step that runs, with your input setup, are offered; required ones are locked on.</p>
+    </div>
+    <div data-pd="run"></div>
+  </section>
+
+  <!-- ───────────── Inside the pipeline: the deep dives, one topic at a time ───────────── -->
+  <section id="inside">
+    <div class="sec-head">
+      <div class="eyebrow">Inside the pipeline</div>
+      <h2>The settings that change what you keep</h2>
+      <p>Three choices decide which cells and genes make it through, and their names say little. Pick a topic, then a setting,
+        and step through it; every setting ends on the same comparison. The examples are simulated, and every number is
+        computed with the pipeline's own rules.</p>
+    </div>
+    <div data-pd="inside"></div>
+  </section>
+
+  <!-- ───────────── Find anything ───────────── -->
+  <section id="find">
+    <div class="sec-head">
+      <div class="eyebrow">Find anything</div>
+      <h2>Every flag, under the step that reads it</h2>
+      <p>Press <kbd>/</kbd> anywhere to search, <kbd>↑</kbd> <kbd>↓</kbd> to move; a flag opens in place, and the map shows the steps that read it. Click a step on the map for its flags. Columns, files and steps are found too, each with a link to where the page explains it.</p>
+    </div>
+    <div data-pd="find"></div>
+  </section>

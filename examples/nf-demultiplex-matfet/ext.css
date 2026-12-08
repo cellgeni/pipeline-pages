@@ -1,0 +1,2 @@
+/* nf-demultiplex-matfet: the motif's divider line */
+.motif .mg-ln { stroke: color-mix(in srgb, var(--muted) 70%, var(--surface)); stroke-width: 1; fill: none; }
