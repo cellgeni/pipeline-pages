@@ -3,7 +3,7 @@
 Versions follow `VERSION`. While 0.x, a minor version may need page edits. From 1.0.0: major = pages must
 change (with a migration note here), minor = a new optional feature, patch = a visual or bug fix.
 
-## 1.0.0 · unreleased
+## 1.0.0 · 2026-12-08
 
 From porting nf-larry and reviewing nf-scautoqc. All four pages now build from the core; from here the
 version rules above apply.

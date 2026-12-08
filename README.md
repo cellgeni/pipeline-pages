@@ -57,10 +57,33 @@ python3 framework/tools/package-skill.py                                    # di
 
 `dist/` is only for local builds and is never committed.
 
+## Publishing
+
+`.github/workflows/site.yml` (Settings → Pages → Source: GitHub Actions):
+- **A pull request:** builds the guide and the examples, checks them on desktop and phone in light and dark, and
+  packages the skill.
+- **A push to `main`:** the same, then deploys them to <https://cellgeni.github.io/pipeline-pages/>, with the
+  guide as the front page (`tools/build-site.py`).
+- **A tag `v<VERSION>`:** the same checks, then a GitHub release with `pipeline-docs-page.zip`. Its notes are
+  that version's section of `framework/CHANGELOG.md`, which must have its date, not "unreleased"
+  (`tools/release-notes.py`).
+
+**Switching it on** (once):
+1. In the repo's Settings → Pages → Build and deployment, set Source to **GitHub Actions**, before the first push
+   to `main` (or re-run the workflow afterwards: its deploy job fails while Pages is off).
+2. The next push to `main` deploys the guide at <https://cellgeni.github.io/pipeline-pages/>.
+3. **For the first release,** change `## 1.0.0 · unreleased` in `framework/CHANGELOG.md` to the day's date, push,
+   then tag and push the tag: `git tag v1.0.0 && git push origin v1.0.0`. The release appears under Releases with
+   `pipeline-docs-page.zip`, and the CellGenIT homepage's "Download the skill" link starts working.
+
 **Changing the framework:**
 1. Change `framework/src/`.
 2. Rebuild and check every example and the guide.
 3. Bump `framework/VERSION` and add an entry to `framework/CHANGELOG.md`.
-4. Tag the release.
+4. Date the version's changelog heading, and tag it `v<VERSION>`.
 
 A site such as CellGenIT's moves to the new tag in a pull request of its own.
+
+## Licence
+
+MIT, © Cellular Genomics Informatics, Wellcome Sanger Institute. See [LICENSE](LICENSE).
