@@ -43,7 +43,7 @@ function sceneAsk() {                         // 2 · questions in small rounds,
 function sceneWrite() {                       // 3 · the page folder
   const k = kit("s3");
   let h = ARROW + k.defs;
-  h += `<g class="ap" ${D(0)}>${k.folder(16, 40, 528, 236, "box")}${T("sc-mono", 32, 66, "pages/nf-scautoqc/")}</g>`;
+  h += `<g class="ap" ${D(0)}>${k.folder(16, 40, 528, 236, "box")}${T("sc-mono", 32, 66, "docs-page/nf-scautoqc/")}</g>`;
   [["page.json", "gold", "name, links,", "colours, favicon"], ["content.js", "acc", "map, steps,", "outputs, options"],
    ["scenes.js", "box", "a drawing per", "step; the logo"], ["body.html", "box", "hero, intro,", "section heads"]].forEach(([f, role, a, b], i) => {
     const x = 32 + i * 128;
@@ -153,7 +153,7 @@ function journeySvg() {
   const beats = [["A pipeline's code", "Its workflows, config, scripts", "and README: read, never changed."],
                  ["Read, then asked", "Claude reads it, then asks you", "what the code can't say."],
                  ["One page folder", "Data and drawings, in a folder", "of the page's own."],
-                 ["One page", "Built into one file, checked in", "light and dark, on the homepage."]];
+                 ["One page", "Built into one file, checked in", "light and dark, desktop and phone."]];
   beats.forEach(([t, c1, c2], i) => {
     h += `<g><rect class="j-panel" x="${X(i)}" y="0" width="${PW}" height="${PH}" rx="14"/>
       <text class="j-num" x="${X(i) + 16}" y="31">${i + 1}</text><text class="j-title" x="${X(i) + 36}" y="29">${t}</text></g>

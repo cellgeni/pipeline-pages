@@ -1,8 +1,8 @@
 <div class="hero">
     <div class="eyebrow">Claude skill · page framework</div>
     <h1>pipeline-docs-page</h1>
-    <p class="subtitle">How these guides are made, shown in their own format</p>
-    <p class="lede">Every guide on this site is made the same way. Claude, with the <code>pipeline-docs-page</code> skill, reads a
+    <p class="subtitle">How a pipeline guide is made, shown in its own format</p>
+    <p class="lede">Every page made with the <code>pipeline-docs-page</code> skill is made the same way. Claude reads a
       pipeline's code, asks you what the code can't say, and writes a folder of data and drawings. A small framework builds that
       folder into one page and checks it. This page was made the same way.</p>
   </div>
@@ -14,17 +14,18 @@
         <li>A finished run's outputs, if you have one</li>
         <li>Answers to a few questions</li></ul></div>
     <div><div class="eyebrow">You run</div><h3>One skill</h3>
-      <pre class="cmd">/plugin marketplace add cellgeni/pipelines
-/plugin install pipeline-pages@cellgeni-pipelines
+      <pre class="cmd">/plugin marketplace add cellgeni/pipeline-pages
+/plugin install pipeline-pages@cellgeni
 
 Make a docs page for ~/path/to/my-pipeline</pre>
-      <p class="need">In Claude Code. In claude.ai, upload the skill's <a href="pipeline-docs-page.zip" download>zip</a> instead. To build a page
-        by hand: <code>python3 framework/build.py pages/&lt;pipeline&gt;</code>.</p></div>
+      <p class="need">In Claude Code. In claude.ai, upload the skill's <a href="https://github.com/cellgeni/pipeline-pages/releases/latest/download/pipeline-docs-page.zip">zip</a> instead.</p>
+      <p class="need"><b>At CellGenIT:</b> ask in a clone of <a href="https://github.com/cellgeni/pipelines">cellgeni/pipelines</a>
+        instead; the page joins the site through a pull request (its <a href="https://github.com/cellgeni/pipelines/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>).</p></div>
     <div><div class="eyebrow">You get</div><h3>One page</h3>
-      <ul><li class="out-file main"><code>dist/&lt;pipeline&gt;.html</code><span class="j-note">the page</span></li>
-        <li class="out-file"><code>pages/&lt;pipeline&gt;/</code><span class="j-note">its source</span></li>
-        <li class="out-file"><code>dist/index.html</code><span class="j-note">its homepage card</span></li>
-        <li class="out-file"><code>CHANGELOG.md</code><span class="j-note">what it describes</span></li></ul></div>
+      <ul><li class="out-file main"><code>&lt;pipeline&gt;.html</code><span class="j-note">the page</span></li>
+        <li class="out-file"><code>docs-page/&lt;pipeline&gt;/</code><span class="j-note">its source</span></li>
+        <li class="out-file"><code>CHANGELOG.md</code><span class="j-note">what it describes</span></li></ul>
+      <p class="need">Open it, host it anywhere, or send it. At CellGenIT: a pull request, then a card on the homepage.</p></div>
   </div>
 
   <!-- ───────────── Tour ───────────── -->
@@ -71,7 +72,8 @@ Make a docs page for ~/path/to/my-pipeline</pre>
     <div class="sec-head">
       <div class="eyebrow">Outputs</div>
       <h2>What you get</h2>
-      <p>In the repository: the page's own folder, and the built pages in <code>dist/</code>. Click a file to see what it holds;
+      <p>Beside the pipeline: the page's own folder and the one file built from it (in a site, the folder is in
+        <code>pages/</code> and the file in <code>dist/</code>). Click a file to see what it holds;
         the examples are nf-scautoqc's.</p>
     </div>
     <div data-pd="outputs"></div>

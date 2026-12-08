@@ -10,6 +10,11 @@
   Run it), then four sections pipelines got for what they needed explaining, each linking to its page (Which mode
   do I need?, nf-demultiplex-matfet; explainers, nf-scautoqc; measured evidence, nf-larry; Find anything,
   nf-autoannotate). The Ask step now says the page's own sections are decided there.
+- **Moved to the skill repo** (`cellgeni/pipeline-pages`, `guide/`), published as its Pages site's front page.
+  It now describes the standalone page first: the folder `docs-page/<pipeline>/` beside the pipeline and the one
+  file built from it; "You run" adds the CellGenIT path (a clone of `cellgeni/pipelines`, a pull request); the
+  plugin commands use `cellgeni/pipeline-pages` and `pipeline-pages@cellgeni`; the zip comes from the latest
+  release. No breadcrumb: it isn't in a site. The homepage card example is gone with the homepage.
 - **Identity:** graphite (#424956 / dark #c3c9d3) with the shared ochre gold; the logo is lines of code beside
   a page with a three-step map on it.
 - Not on the homepage's pipeline cards (`"listed": false`); the homepage links to it from "Write a guide", with a pill.

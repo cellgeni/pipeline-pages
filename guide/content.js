@@ -2,7 +2,7 @@
    The framework's own guide: how a pipeline page is made, as a pipeline of six steps. Values from this
    repository: skills/pipeline-docs-page/SKILL.md (the workflow), framework/design.md (§1 interview, §11 identity),
    framework/build.py, framework/checks/check.js and render.mjs, framework/PAGE-API.md. The excerpts in What you
-   get are from pages/nf-scautoqc/, trimmed. Update them here when those change.
+   get are from examples/nf-scautoqc/, trimmed. Update them here when those change.
    ──────────────────────────────────────────────────────────── */
 const CONFIG = {
   run: "python3 framework/build.py",   // no Run it section on this page; RUN numbers the steps
@@ -27,7 +27,7 @@ const NODES = [
   {id: "core", c: 0, kind: "file", mini: true, feeds: "build", t: "framework/src", s: "the shared core", findName: "The framework's core"},
   {id: "read",     c: 1, t: "Read the pipeline", s: "SKILL.md, step 1"},
   {id: "ask",      c: 1, t: "Ask you", s: "design.md §1"},
-  {id: "write",    c: 1, t: "Write the page folder", s: "pages/<pipeline>/"},
+  {id: "write",    c: 1, t: "Write the page folder", s: "docs-page/<pipeline>/"},
   {id: "build",    c: 2, t: "Build one file", s: "build.py"},
   {id: "identity", c: 2, t: "Logo and colours", s: "tools/compare.html"},
   {id: "check",    c: 2, t: "Check every view", s: "render.mjs, check.js"},
@@ -71,8 +71,8 @@ const CHAPTERS = [
     t: "Write the page folder",
     p: "Claude copies the worked example closest to the pipeline, then replaces all of it: <code>page.json</code> first; in <code>content.js</code> the map, the steps, the input views, What you get with a peek per main output, Run it and the glossary; in <code>scenes.js</code> one drawing per step, the intro story and the logo; then <code>body.html</code>.",
     tags: [["tool", "Claude"], ["opt", "5–9 steps, one box each"]],
-    io: [["Reads", "a worked example in <code>pages/</code>, and <code>framework/design.md</code>"],
-         ["Writes", "<code>pages/&lt;pipeline&gt;/</code>: <code>page.json</code>, <code>content.js</code>, <code>scenes.js</code>, <code>body.html</code>; <code>ext.js</code>, <code>ext.css</code> when the page needs its own sections"]],
+    io: [["Reads", "a worked example in <code>examples/</code>, and <code>framework/design.md</code>"],
+         ["Writes", "<code>docs-page/&lt;pipeline&gt;/</code> (in a site, <code>pages/&lt;pipeline&gt;/</code>): <code>page.json</code>, <code>content.js</code>, <code>scenes.js</code>, <code>body.html</code>; <code>ext.js</code>, <code>ext.css</code> when the page needs its own sections"]],
     why: "<b>Data, not layout.</b> The folder holds only what is true of this pipeline. The framework draws the map, the tour, the outputs and the command builder, so every page works the same way.",
     rule: "closest example: the vertical map and peeks → nf-scautoqc; analysis modes → nf-demultiplex-matfet; steps that follow the options → nf-autoannotate; restarts → nf-larry",
     scene: sceneWrite },
@@ -80,9 +80,9 @@ const CHAPTERS = [
     t: "Build one HTML file",
     p: "<code>build.py</code> joins the framework's core and the page folder into one file that needs no server. The scripts run as one, in a fixed order, so the page's data can use the core's helpers. With <code>--site</code> it builds every page of a site, then the homepage from their cards.",
     tags: [["tool", "framework/build.py"], ["opt", "--site"]],
-    io: [["Runs", "<code>python3 framework/build.py pages/&lt;pipeline&gt;</code>"],
+    io: [["Runs", "<code>python3 framework/build.py docs-page/&lt;pipeline&gt; -o docs-page/&lt;pipeline&gt;.html</code>"],
          ["Reads", "the page folder; <code>framework/src/</code>: <code>lib.js</code>, <code>core.js</code>, <code>core.css</code>"],
-         ["Writes", "<code>dist/&lt;pipeline&gt;.html</code>; with <code>--site .</code>, every page and <code>dist/index.html</code>"]],
+         ["Writes", "<code>&lt;pipeline&gt;.html</code>; in a site, with <code>--site .</code>, every page and the homepage into <code>dist/</code>"]],
     why: "<b>It stops rather than guess.</b> A name declared twice across the scripts, or a slot the core doesn't know, fails the build. The page is fixed; the check is never silenced.",
     rule: "<code>lib.js</code> → <code>scenes.js</code> → <code>content.js</code> → <code>core.js</code> → <code>ext.js</code>, as one script; a top-level name only once, unless <code>page.json</code> lists it in <code>overrides</code>",
     scene: sceneBuild },
@@ -99,7 +99,7 @@ const CHAPTERS = [
     t: "Check every view, in light and dark",
     p: "<code>render.mjs</code> opens the page in headless Chrome and runs <code>check.js</code> on every view: each step and part, each input view, in every mode, in both themes. Then again at phone width; Claude looks at the screenshots at full size, and adds a dated entry to the page's <code>CHANGELOG.md</code>.",
     tags: [["tool", "framework/checks/render.mjs"], ["opt", "--width 390 --height 844"]],
-    io: [["Runs", "<code>node framework/checks/render.mjs dist/&lt;pipeline&gt;.html --shot &lt;prefix&gt;</code>"],
+    io: [["Runs", "<code>node framework/checks/render.mjs docs-page/&lt;pipeline&gt;.html --shot &lt;prefix&gt;</code>"],
          ["Reads", "the built page"],
          ["Writes", "ok, or a list of problems; screenshots with <code>--shot</code>; then <code>CHANGELOG.md</code>"]],
     why: "<b>Small previews hide collisions.</b> The checks measure every label in a real browser, and a page isn't done until it passes in both themes and at both widths.",
@@ -149,23 +149,14 @@ const RUN = [
 const OPTS = [];
 
 /* ───────────── What you get ─────────────
-   Paths in this repository. The excerpts are from pages/nf-scautoqc/ (trimmed with …); the picture is a
+   Paths beside the pipeline, standalone. The excerpts are from examples/nf-scautoqc/ (trimmed with …); the picture is a
    screenshot of its built page. */
 const OUTPUT_NAMES = {"<pipeline>": {as: "nf-scautoqc", is: "the pipeline's name"}};
 const OUTPUTS = [
-  {p: "dist/<pipeline>.html", first: true, by: ["build", "check"],
+  {p: "docs-page/<pipeline>.html", first: true, by: ["build", "check"],
    h: "The page: one HTML file with its styles, scripts and drawings inside. It needs no server; open it, or publish it as it is.",
    peek: {image: {src: "page", alt: "The top of the nf-scautoqc page: its hero, the four-beat story and the give, run, get card"}, note: "nf-scautoqc, 1440 × 900"}},
-  {p: "dist/index.html", by: ["build"],
-   h: "The homepage, built with <code>--site .</code>: a card for each page, made from its <code>page.json</code>, its logo and the date of its latest changelog entry.",
-   peek: {lab: "A card's data", code: "", note: "From pages/nf-scautoqc/page.json and its CHANGELOG.md", text:
-`name     nf-scautoqc
-kind     single-cell QC
-summary  Automatic quality control, doublet scoring and scVI
-         integration for single-cell RNA-seq.
-logo     motifGlyph() in scenes.js
-updated  the first ## date in CHANGELOG.md`}},
-  {p: "pages/<pipeline>/page.json", by: ["write", "identity"],
+  {p: "docs-page/<pipeline>/page.json", by: ["write", "identity"],
    h: "Who the page is: its name, links, what it describes, its colours and favicon, and its homepage card.",
    peek: {lab: "An excerpt", code: "", note: "Trimmed", text:
 `{
@@ -176,7 +167,7 @@ updated  the first ## date in CHANGELOG.md`}},
   "colors": {"light": {"accent": "#3d707f", …}, "dark": {…}},
   …
 }`}},
-  {p: "pages/<pipeline>/content.js", by: ["write"],
+  {p: "docs-page/<pipeline>/content.js", by: ["write"],
    h: "The page's data: the map, the steps of the tour, the input views, What you get, Run it's options and the glossary. Every value here comes from the pipeline's code.",
    peek: {lab: "An excerpt", code: "", note: "Trimmed", text:
 `const NODES = [
@@ -189,14 +180,14 @@ const CHAPTERS = [
     t: "Gather every matrix into one object", … },
   …
 ];`}},
-  {p: "pages/<pipeline>/scenes.js", by: ["write", "identity"],
+  {p: "docs-page/<pipeline>/scenes.js", by: ["write", "identity"],
    h: "The drawings: one scene per step or input, the four-beat intro story and the logo, drawn with the core's kit in one flat style.",
    peek: {lab: "Inside", code: "", note: "nf-scautoqc's", ls: [
      ["sceneGather(), sceneMetrics(), …", "one per step or part: a 560 × 330 drawing"],
      ["sceneSheet(), sceneCsv()", "the input views"],
      ["journeySvg()", "the intro's four beats"],
      ["motifGlyph(), motifMark()", "the logo, small and large"]]}},
-  {p: "pages/<pipeline>/body.html", by: ["write"],
+  {p: "docs-page/<pipeline>/body.html", by: ["write"],
    h: "The words around the sections: the hero, the intro, the give / run / get card and each section's heading, with slots where the core puts the map, the tour and the rest.",
    peek: {lab: "An excerpt", code: "", note: "Trimmed", text:
 `&lt;h1&gt;nf-scautoqc&lt;/h1&gt;
@@ -206,9 +197,9 @@ const CHAPTERS = [
   …
   &lt;div data-pd="tour"&gt;&lt;/div&gt;
 &lt;/section&gt;`}},
-  {p: "pages/<pipeline>/ext.js, ext.css", by: ["write"],
+  {p: "docs-page/<pipeline>/ext.js, ext.css", by: ["write"],
    h: "The sections only this pipeline needs: nf-scautoqc's input setup bar and its three explainers, nf-larry's evidence and first tasks. When a second page needs the same thing, it moves into the core."},
-  {p: "pages/<pipeline>/CHANGELOG.md", by: ["check"],
+  {p: "docs-page/<pipeline>/CHANGELOG.md", by: ["check"],
    h: "A dated entry for every change: which version of the pipeline the page describes, and which framework built it.",
    peek: {lab: "An entry's heading", code: "", text: `## 2026-12-04 · describes nf-scautoqc, branch main, container 26-177 (2026-11) · framework 1.0.0`}},
 ];
