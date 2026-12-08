@@ -25,7 +25,7 @@ function sceneRead() {                        // 1 · read the code, keep the va
 function sceneAsk() {                         // 2 · questions in small rounds, with a recommendation
   const k = kit("s2");
   let h = ARROW + k.defs;
-  h += `<g class="ap" ${D(0)}>${k.panel(16, 24, 408, 108, 12)}${T("sc-ts", 32, 48, "Claude asks")}
+  h += `<g class="ap" ${D(0)}>${k.panel(16, 24, 408, 108, 12)}${T("sc-ts", 32, 48, "The agent asks")}
     ${T("sc-tb", 32, 72, "Is CellBender in the recommended setup?")}</g>`;
   [[32, 136, "acc", "sc-ta", "yes, recommended"], [178, 96, "box", "sc-mono", "optional"], [284, 124, "box", "sc-mono", "not used"]].forEach(([x, w, role, cls, s], i) =>
     h += `<g class="ap" ${D(i, .5)}>${k.panel(x, 88, w, 30, 8, role, {flat: true})}${T(cls, x + 12, 107, s)}</g>`);
@@ -151,7 +151,7 @@ function journeySvg() {
   const PW = 292, PH = 210, X = i => i * 316, k = kit("j");
   let h = `<defs><marker id="jarr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--line-2)"/></marker></defs>` + k.defs;
   const beats = [["A pipeline's code", "Its workflows, config, scripts", "and README: read, never changed."],
-                 ["Read, then asked", "Claude reads it, then asks you", "what the code can't say."],
+                 ["Read, then asked", "The agent reads it, then asks you", "what the code can't say."],
                  ["One page folder", "Data and drawings, in a folder", "of the page's own."],
                  ["One page", "Built into one file, checked in", "light and dark, desktop and phone."]];
   beats.forEach(([t, c1, c2], i) => {

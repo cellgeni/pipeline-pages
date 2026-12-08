@@ -34,7 +34,7 @@ Sections always come in this order. A page leaves out the ones its pipeline does
 
 ## Making or updating a page
 
-The easiest way is to ask Claude with the **pipeline-pages** skill (in this repository's plugin). It
+The easiest way is to ask an AI agent with the **pipeline-pages** skill (in this repository). It
 reads the pipeline, asks you about it in small rounds, builds the page and checks it in light and dark
 mode. You review the page in the browser and ask for changes. On its own the page is one file in a folder
 you pick; in a site (a `site.json` beside `pages/`, like CellGenIT's) it joins the site's homepage.

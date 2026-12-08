@@ -1,6 +1,6 @@
 # pipeline-pages
 
-A Claude skill, **pipeline-pages**, and the framework it builds with. Together they turn a data pipeline's
+An agent skill, **pipeline-pages**, and the framework it builds with. Together they turn a data pipeline's
 repository (Nextflow, Snakemake, WDL, CWL…) into one interactive HTML page:
 - a map of every step beside a step-by-step tour;
 - its inputs and what you get;
@@ -26,7 +26,12 @@ Then ask: *Make a docs page for ~/path/to/my-pipeline*.
 [latest release](https://github.com/cellgeni/pipeline-pages/releases/latest), and upload it under Settings →
 Capabilities → Skills.
 
-Claude reads the pipeline and asks you what the code can't say: the recommended setup, how the steps group,
+**In another AI agent:** the skill is in the open [Agent Skills](https://agentskills.io) format (`SKILL.md`), so
+any agent that reads that format can use it. Unzip `pipeline-pages.zip` into the agent's skills folder, or point
+the agent at `skills/pipeline-pages/SKILL.md` in a clone of this repository. The agent runs the tools itself:
+it needs Python 3, Node 22+ and Chrome on the machine.
+
+The agent reads the pipeline and asks you what the code can't say: the recommended setup, how the steps group,
 and the page's look. Then it writes the page folder, builds it and checks it. You review the page in the browser
 and ask for changes.
 

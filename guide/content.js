@@ -9,11 +9,11 @@ const CONFIG = {
 };
 
 /* ───────────── Map data (§4) ─────────────
-   One line, top to bottom: three steps with Claude, then three that build, style and check the page. The
+   One line, top to bottom: three steps with an AI agent, then three that build, style and check the page. The
    framework's core is a small input in the Build card. */
 const STAGES = [
   {t: "Inputs", s: "a pipeline's code, and the framework"},
-  {t: "With Claude", s: "the pipeline-pages skill"},
+  {t: "With an AI agent", s: "the pipeline-pages skill"},
   {t: "Build and check", s: "Python, and Chrome without a window"},
 ];
 const LAYOUT = {vertical: {}, rowTop: 62, rowGap: 22, sheetPad: 12};
@@ -43,34 +43,34 @@ const LEGEND = {
 };
 const OVERVIEW = {
   t: "From a pipeline's code to its page",
-  p: "Claude reads the pipeline, asks you what the code can't say, and writes a folder of data and drawings. The framework builds that folder into one HTML file; then the logo and colours are picked from rendered options, and every view is checked in light and dark. Pick a step, or press <b>Next</b>.",
+  p: "An AI agent reads the pipeline, asks you what the code can't say, and writes a folder of data and drawings. The framework builds that folder into one HTML file; then the logo and colours are picked from rendered options, and every view is checked in light and dark. Pick a step, or press <b>Next</b>.",
 };
 
 /* ───────────── Chapters (§5) ───────────── */
 const CHAPTERS = [
-  { short: "Read", nodes: ["read"], tag: "with Claude",
+  { short: "Read", nodes: ["read"], tag: "with an AI agent",
     t: "Read the pipeline before asking anything",
-    p: "Claude, with the <code>pipeline-pages</code> skill, reads the entry workflows, the config, the process scripts, the input schema, the README and any docs. Every value the page will show comes from there: flags, defaults, resources, file names, columns.",
-    tags: [["tool", "Claude + pipeline-pages"], ["runs", "once per page, and when the pipeline changes"]],
+    p: "An AI agent, with the <code>pipeline-pages</code> skill, reads the entry workflows, the config, the process scripts, the input schema, the README and any docs. Every value the page will show comes from there: flags, defaults, resources, file names, columns.",
+    tags: [["tool", "AI agent + pipeline-pages"], ["runs", "once per page, and when the pipeline changes"]],
     io: [["Runs", "the skill's first step (<code>SKILL.md</code>)"],
          ["Reads", "<code>main.nf</code>, <code>nextflow.config</code>, <code>modules/</code>, <code>bin/</code>, the input schema, <code>README.md</code>, <code>docs/</code>"],
          ["Writes", "nothing yet: what it learns becomes the questions"]],
     why: "<b>Invented values are the failure this system most wants to prevent</b>, because readers copy them into real runs. So the code is read first, and the questions are only about what it can't say.",
     rule: "every value on a page comes from the pipeline's code; example data is made up and says so",
     scene: sceneRead },
-  { short: "Ask", nodes: ["ask"], tag: "with Claude · a few questions at a time",
+  { short: "Ask", nodes: ["ask"], tag: "with the agent · a few questions at a time",
     t: "Ask you, in small rounds",
     p: "First about the pipeline: the recommended setup, how the steps group, what runs at the same time, its modes or entry points, its inputs and outputs, real values from a run. Then about the page: layout, logo, links, credit, and what needs a section of its own (a guide to the modes, an explainer for a setting, the evidence behind a result). Each question comes with options and a recommendation.",
-    tags: [["tool", "Claude"], ["runs", "before writing, and again as the page takes shape"]],
+    tags: [["tool", "AI agent"], ["runs", "before writing, and again as the page takes shape"]],
     io: [["Reads", "your answers"],
          ["Writes", "decisions the page will follow: what is recommended, what groups together, what to show first"]],
     why: "<b>The code doesn't say everything.</b> Which inputs are recommended, which steps belong together, what a reader should see first: only the people who run the pipeline know.",
     rule: "dashed on a map means outside the recommended setup, not merely optional; so the setup is asked, not guessed",
     scene: sceneAsk },
-  { short: "Write", nodes: ["write"], tag: "with Claude",
+  { short: "Write", nodes: ["write"], tag: "with an AI agent",
     t: "Write the page folder",
-    p: "Claude copies the worked example closest to the pipeline, then replaces all of it: <code>page.json</code> first; in <code>content.js</code> the map, the steps, the input views, What you get with a peek per main output, Run it and the glossary; in <code>scenes.js</code> one drawing per step, the intro story and the logo; then <code>body.html</code>.",
-    tags: [["tool", "Claude"], ["opt", "5–9 steps, one box each"]],
+    p: "The agent copies the worked example closest to the pipeline, then replaces all of it: <code>page.json</code> first; in <code>content.js</code> the map, the steps, the input views, What you get with a peek per main output, Run it and the glossary; in <code>scenes.js</code> one drawing per step, the intro story and the logo; then <code>body.html</code>.",
+    tags: [["tool", "AI agent"], ["opt", "5–9 steps, one box each"]],
     io: [["Reads", "a worked example in <code>examples/</code>, and <code>framework/design.md</code>"],
          ["Writes", "<code>docs-page/&lt;pipeline&gt;/</code> (in a site, <code>pages/&lt;pipeline&gt;/</code>): <code>page.json</code>, <code>content.js</code>, <code>scenes.js</code>, <code>body.html</code>; <code>ext.js</code>, <code>ext.css</code> when the page needs its own sections"]],
     why: "<b>Data, not layout.</b> The folder holds only what is true of this pipeline. The framework draws the map, the tour, the outputs and the command builder, so every page works the same way.",
@@ -88,7 +88,7 @@ const CHAPTERS = [
     scene: sceneBuild },
   { short: "Logo and colours", nodes: ["identity"], tag: "you pick, from rendered options",
     t: "Pick the logo and colours",
-    p: "The logo is a small drawing of what the tool does; its colour pair comes from its logo or subject. Claude shows a few options side by side, rendered in light and dark, each with a frank verdict, and you pick one.",
+    p: "The logo is a small drawing of what the tool does; its colour pair comes from its logo or subject. The agent shows a few options side by side, rendered in light and dark, each with a frank verdict, and you pick one.",
     tags: [["tool", "framework/tools/compare.html"], ["runs", "once per page"]],
     io: [["Reads", "the built page"],
          ["Writes", "<code>colors</code> and <code>favicon</code> in <code>page.json</code>; <code>motifGlyph()</code> and <code>motifMark()</code> in <code>scenes.js</code>"]],
@@ -97,7 +97,7 @@ const CHAPTERS = [
     scene: sceneIdentity },
   { short: "Check", nodes: ["check"], tag: "Node 22+ and headless Chrome",
     t: "Check every view, in light and dark",
-    p: "<code>render.mjs</code> opens the page in headless Chrome and runs <code>check.js</code> on every view: each step and part, each input view, in every mode, in both themes. Then again at phone width; Claude looks at the screenshots at full size, and adds a dated entry to the page's <code>CHANGELOG.md</code>.",
+    p: "<code>render.mjs</code> opens the page in headless Chrome and runs <code>check.js</code> on every view: each step and part, each input view, in every mode, in both themes. Then again at phone width; the agent looks at the screenshots at full size, and adds a dated entry to the page's <code>CHANGELOG.md</code>.",
     tags: [["tool", "framework/checks/render.mjs"], ["opt", "--width 390 --height 844"]],
     io: [["Runs", "<code>node framework/checks/render.mjs docs-page/&lt;pipeline&gt;.html --shot &lt;prefix&gt;</code>"],
          ["Reads", "the built page"],
@@ -109,7 +109,7 @@ const CHAPTERS = [
 
 /* ───────────── Inputs: clickable, each with what is read from it ───────────── */
 const INPUTS = {
- repo: { flag: "a folder, or a repository Claude can open",
+ repo: { flag: "a folder, or a repository the agent can open",
   t: "pipeline repository",
   p: "A Nextflow pipeline's repository; the skill also reads Snakemake, WDL and CWL. It is only read: the page lives in its own folder, never in the pipeline's code. A finished run's outputs help What you get show real column names.",
   head: ["Part", "What the page takes from it"],

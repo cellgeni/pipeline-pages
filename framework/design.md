@@ -462,7 +462,7 @@ lighter, so cards and bands stay apart. A page's dark accent and gold are its ow
   and its columns, one working command for the usual run, and the main outputs. It introduces the
   pipeline; Run it (§4) builds the real command. On phones the story scrolls sideways like the map.
 - **Footer** *(core, from page.json and site.json)*: one line. On the left the name, the team, in a site (the
-  CellGenIT site's is "Cellular Genomics Informatics, Wellcome Sanger Institute"), and a credit ("Made by <name> using Claude Opus 5.5."); on the
+  CellGenIT site's is "Cellular Genomics Informatics, Wellcome Sanger Institute"), and a credit ("Made by <name> using <model>."); on the
   right the framework version and the pipeline version the page describes.
 
 ---

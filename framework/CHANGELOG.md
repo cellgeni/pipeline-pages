@@ -3,7 +3,7 @@
 Versions follow `VERSION`. While 0.x, a minor version may need page edits. From 1.0.0: major = pages must
 change (with a migration note here), minor = a new optional feature, patch = a visual or bug fix.
 
-## 1.0.0 · 2026-12-08
+## 1.0.0 · 2026-12-09
 
 From porting nf-larry and reviewing nf-scautoqc. All four pages now build from the core; from here the
 version rules above apply.
@@ -56,7 +56,9 @@ version rules above apply.
   card or map entry.
 - **Its own repository, and one name:** the skill, the framework, the worked examples and the guide live in
   `cellgeni/pipeline-pages`, a Claude Code plugin (`/plugin marketplace add cellgeni/pipeline-pages`, then
-  `/plugin install pipeline-pages@cellgeni`) with the skill zip on each release for claude.ai. The skill is
+  `/plugin install pipeline-pages@cellgeni`) with the skill zip on each release for claude.ai and any other
+  agent that reads Agent Skills (`SKILL.md`; the description is within the format's 1024 characters, and
+  SKILL.md's paths are relative to the folder it came in, so no agent-specific variable is needed). The skill is
   renamed **pipeline-pages** (it was pipeline-docs-page): `skills/pipeline-pages/`, `pipeline-pages.zip`. It
   has two modes: in a checkout of a site with `"pr": true` in `site.json` (CellGenIT's) it adds the page
   through a pull request; anywhere else it makes one standalone page.

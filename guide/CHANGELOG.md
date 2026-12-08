@@ -1,6 +1,6 @@
 # pipeline-pages page
 
-## 2026-12-08 · describes the pipeline-page framework 1.0.0 and the pipeline-pages skill · framework 1.0.0
+## 2026-12-09 · describes the pipeline-page framework 1.0.0 and the pipeline-pages skill · framework 1.0.0
 
 - **New page:** how the guides are made, in their own format. A six-step tour (read the pipeline, ask, write
   the page folder, build, pick the logo and colours, check), the two inputs (a pipeline's repository, the
@@ -18,3 +18,5 @@
 - **Identity:** graphite (#424956 / dark #c3c9d3) with the shared ochre gold; the logo is lines of code beside
   a page with a three-step map on it.
 - Not on the homepage's pipeline cards (`"listed": false`); the homepage links to it from "Write a guide", with a pill.
+- **Any AI agent, not only Claude:** "Agent skill", and the agent reads, asks and writes; the zip is for claude.ai
+  and any other agent that reads Agent Skills.

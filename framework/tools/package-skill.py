@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Bundle the pipeline-pages skill with the framework into one zip, for claude.ai (Settings → Capabilities
-→ Skills → upload). In Claude Code, use the plugin instead: /plugin marketplace add cellgeni/pipeline-pages.
+"""Bundle the pipeline-pages skill with the framework into one zip: the skill folder for claude.ai (Settings →
+Capabilities → Skills → upload) or any other agent that reads Agent Skills (unzip it into its skills folder). In
+Claude Code, use the plugin instead: /plugin marketplace add cellgeni/pipeline-pages.
 
     python3 framework/tools/package-skill.py         # -> dist/pipeline-pages.zip
 
-The zip is self-contained: SKILL.md with its ${CLAUDE_PLUGIN_ROOT} paths made relative, framework/ and the
+The zip is self-contained: SKILL.md (its paths are relative to the folder it sits in), framework/ and the
 worked example pages, from examples/ (refreshed from the CellGenIT site by tools/sync-examples.py). Nothing is copied by hand, so the zip never drifts from the repo."""
 import zipfile
 from pathlib import Path
@@ -23,7 +24,7 @@ def files(base, rel):
 def main():
     out = ROOT / "dist" / f"{NAME}.zip"
     out.parent.mkdir(exist_ok=True)
-    skill = (ROOT / "skills" / NAME / "SKILL.md").read_text(encoding="utf-8").replace("${CLAUDE_PLUGIN_ROOT}/", "")
+    skill = (ROOT / "skills" / NAME / "SKILL.md").read_text(encoding="utf-8")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{NAME}/SKILL.md", skill)
         for rel in FRAMEWORK:

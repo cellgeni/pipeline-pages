@@ -26,7 +26,8 @@ def main():
         sys.exit(f"error: framework/CHANGELOG.md still says '## {version} · {m.group(1)}': give it the release date")
     print(f"Framework {version}, {m.group(1)}.\n\nIn Claude Code: `/plugin marketplace add cellgeni/pipeline-pages`, then "
           f"`/plugin install pipeline-pages@cellgeni`. For claude.ai, upload `pipeline-pages.zip` (below) under "
-          f"Settings → Capabilities → Skills.\n\n{m.group(2).strip()}\n")
+          f"Settings → Capabilities → Skills. For another agent that reads Agent Skills (`SKILL.md`), unzip it into the "
+          f"agent's skills folder.\n\n{m.group(2).strip()}\n")
 
 
 if __name__ == "__main__":

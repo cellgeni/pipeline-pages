@@ -1,14 +1,14 @@
 {
   "id": "pipeline-pages",
   "name": "pipeline-pages",
-  "description": "How pipeline guides are made with the pipeline-pages Claude skill and the framework it builds with, shown in the guides' own format.",
+  "description": "How pipeline guides are made with the pipeline-pages agent skill and the framework it builds with, shown in the guides' own format.",
   "repo": "https://github.com/cellgeni/pipeline-pages",
   "docs": "",
   "links": [
     {
       "kind": "link",
       "href": "https://github.com/cellgeni/pipeline-pages/releases/latest/download/pipeline-pages.zip",
-      "title": "Download the skill, for claude.ai",
+      "title": "Download the skill (zip), for claude.ai or another AI agent",
       "word": "Skill"
     }
   ],
@@ -16,8 +16,8 @@
   "public": false,
   "listed": false,
   "area": "Framework",
-  "kind": "Claude skill · page framework",
-  "summary": "How these guides are made: a Claude skill reads a pipeline and writes a page folder, and a small framework builds and checks it.",
+  "kind": "Agent skill · page framework",
+  "summary": "How these guides are made: an AI agent with the skill reads a pipeline and writes a page folder, and a small framework builds and checks it.",
   "credit": "Made by Batuhan Cakir using Claude Opus 5.5.",
   "colors": {
     "light": {

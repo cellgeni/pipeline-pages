@@ -1,6 +1,7 @@
 ---
 name: pipeline-pages
-description: Build or revise a one-page interactive docs page for a data pipeline (Nextflow, Snakemake, WDL, CWL…) with the Cellgeni pipeline-page framework. The page has a compact numbered map of every step beside a step-by-step tour with small animated scenes, clickable input formats, a What you get section, a Run it command builder (and a Which mode? guide when the pipeline has analysis modes for different data), optional Find anything search, GitHub and Docs buttons, and the tool's own identity (an operation-motif glyph plus an accent/gold colour pair), AA-checked in light and dark. Use it whenever someone wants a docs page, explainer, walkthrough or visual guide for a pipeline or workflow repo, or a page "like scautoqc.html", and when editing or reviewing such a page (map, tour chapters, scenes, motif, colours, page.json) or the framework itself, even if they never say "framework". In a checkout of the CellGenIT pipelines site it adds the page to the site through a pull request; anywhere else it makes one standalone page. Not for README or Markdown docs, slide decks, or changes to the pipeline's own code.
+description: Build or revise a one-page interactive guide for a data pipeline (Nextflow, Snakemake, WDL, CWL…) with the pipeline-pages framework, with a numbered map of every step beside a step-by-step tour with small animated scenes, clickable input formats, a What you get section, a Run it command builder (and a Which mode? guide when the pipeline has modes for different data), optional search, and the tool's own logo glyph and colour pair, contrast-checked in light and dark. Use it whenever someone wants a docs page, explainer, walkthrough or visual guide for a pipeline or workflow repository, or a page "like scautoqc.html", and when editing or reviewing such a page (map, tour, scenes, logo, colours, page.json) or the framework itself. In a checkout of the CellGenIT pipelines site it adds the page through a pull request; anywhere else it makes one standalone HTML page. Not for README or Markdown docs, slide decks, or changes to the pipeline's own code.
+license: MIT
 ---
 
 # Pipeline docs page
@@ -10,8 +11,11 @@ explains one step at a time, in a shared system so readers can move between page
 identity on top. A page is a folder of data and drawings; the framework's core draws everything shared,
 and `build.py` turns the folder into one HTML file.
 
-The framework is at `${CLAUDE_PLUGIN_ROOT}/framework`; in CellGenIT mode, use the site's pinned copy instead
-(below). Read these before you build or change a page:
+Below, `<root>` is the folder this skill came in: the plugin's root (`${CLAUDE_PLUGIN_ROOT}`) in the Claude Code
+plugin, the unzipped folder that holds this SKILL.md when installed from the release zip, or the top of a clone
+of `cellgeni/pipeline-pages`. The framework is `<root>/framework`; in CellGenIT mode, use the site's pinned copy
+instead (below). It needs Python 3, and Node 22+ with Chrome for the checks. Read these, under `<root>`, before
+you build or change a page:
 
 | Path | What it is |
 |---|---|
@@ -34,10 +38,10 @@ folder above it (PAGE-API.md, "site.json").
 | | **CellGenIT mode** | **Standalone mode** |
 |---|---|---|
 | When | a `site.json` with `"pr": true`: a checkout of `cellgeni/pipelines` | anywhere else |
-| Framework | the site's own copy, `<site>/pipeline-pages/framework` (a submodule pinned at a tag), so the page builds with the version the site publishes | `${CLAUDE_PLUGIN_ROOT}/framework` |
+| Framework | the site's own copy, `<site>/pipeline-pages/framework` (a submodule pinned at a tag), so the page builds with the version the site publishes | `<root>/framework` |
 | Page folder | `<site>/pages/<pipeline>/`, the id being the pipeline repository's name | a folder the user picks; suggest `docs-page/<pipeline>/` in the pipeline's repository |
 | Breadcrumb, team | from `site.json`: leave `home` and `team` out of `page.json` | none unless the user asks; then `home` and `team` in `page.json` |
-| Build | `python3 pipeline-pages/framework/build.py --site .` from the site's root: every page and the homepage, into `dist/` | `python3 ${CLAUDE_PLUGIN_ROOT}/framework/build.py <folder> -o <folder>/../<pipeline>.html` |
+| Build | `python3 pipeline-pages/framework/build.py --site .` from the site's root: every page and the homepage, into `dist/` | `python3 <root>/framework/build.py <folder> -o <folder>/../<pipeline>.html` |
 | Ends with | a branch and a pull request (below) | one HTML file the user opens, hosts or sends; no git changes |
 
 A `site.json` without `"pr": true` is someone else's site: build it with `--site`, as in CellGenIT mode, but
@@ -50,7 +54,7 @@ make no branch or pull request unless asked. Below, `<fw>` is the mode's framewo
    `git switch -c guide/<pipeline> origin/main` (for an update to an existing page, `guide/<pipeline>-<what>`).
 2. **Check the framework.** `git submodule status pipeline-pages`: a leading `-` means it isn't checked out
    (`git submodule update --init`); a leading `+` means it isn't at the pinned commit, so stop and ask. Read
-   `pipeline-pages/framework/design.md` and `PAGE-API.md` from there, not from the plugin: if the two
+   `pipeline-pages/framework/design.md` and `PAGE-API.md` from there, not from the copy this skill came in: if the two
    versions differ, the site's is the one that builds this page.
 3. **Read, interview, write the page** (the workflow below). In `page.json`: `"public": false` unless the
    user says the page may be published; no `home` or `team`. Leave the framework alone: a change the page
@@ -66,7 +70,8 @@ make no branch or pull request unless asked. Below, `<fw>` is the mode's framewo
    text first. Then `git push -u origin HEAD` and `gh pr create --base main`. The PR says what the page
    describes (pipeline, branch or version, commit), which checks passed locally, whether the page is public,
    and what the reviewer should look at (the interview's decisions, values taken from a run). CI builds and
-   checks every page on the PR; its `site` artifact is the built site, for previewing.
+   checks every page on the PR, then comments a link to a preview of the built site; a PR from a fork gets
+   only the `site` artifact.
 8. **Never merge** and never set `"public": true` on your own: both are the reviewer's and the user's.
 
 ### Standalone mode
