@@ -43,7 +43,7 @@ once across all of them; the build stops on a duplicate unless `page.json` lists
 | `description` | required | the `<meta name="description">` |
 | `repo` | required | GitHub URL: the header's GitHub button |
 | `docs` | | the pipeline's docs site (parameters and usage): the header's **Docs** button; leave `""` until it exists |
-| `home` | | the breadcrumb back to the homepage: `{href, name}` (`href` defaults to `index.html`); else the site's; `false` hides it. A page on its own has none |
+| `home` | | the breadcrumb back to the homepage: `{href, name, icon?}` (`href` defaults to `index.html`; `icon`, an SVG string, sits before the name at 18 px); else the site's; `false` hides it. A page on its own has none |
 | `links` | | more header buttons: `[{kind, href, title, word?}]`, kind `paper` · `method` · `docs` · `orcid` · `link` |
 | `describes` | | the pipeline version the page describes, e.g. `nf-scautoqc, branch main (2026-11)`; stamped in the footer and a `<meta>` |
 | `public` | | `true` to publish on GitHub Pages: `build.py --site . --public` builds only these, and a homepage listing only them; a page is built and checked either way |
@@ -63,7 +63,7 @@ The build reads it for every page in the site; a page outside a site gets no bre
 | Key | |
 |---|---|
 | `name` | the site's name |
-| `home` | every page's breadcrumb, `{href, name}`, unless a page sets its own `home` |
+| `home` | every page's breadcrumb, `{href, name, icon?}`, unless a page sets its own `home`; `icon` is the site's mark, an SVG string |
 | `team` | every page's footer team, unless a page sets its own |
 | `homepage` | the homepage template, filled from the pages' cards |
 | `pr` | `true`: the skill works on a branch and opens a pull request (the CellGenIT site) |

@@ -70,6 +70,9 @@ version rules above apply.
   neither. Only a folder directly in `pages/` is in a site, so a page elsewhere never picks up a `site.json`
   two folders up (the guide inside the CellGenIT site's submodule stays unbranded). The CellGenIT pages are unchanged: the four pipeline pages and the homepage match their earlier
   screenshots pixel for pixel, at both widths and in both themes. First step of `SPLIT-PLAN.md`.
+- **The site's mark in the breadcrumb:** `home` may carry an `icon`, an SVG string drawn at 18 px before the
+  home name, so every guide shows the site's logo on its way back to the homepage (CellGenIT's dot grid). A
+  site.json `home.icon` that isn't an SVG stops the build.
 - **`build.py --site <root>`** replaces `--all`: every page under `<root>/pages/`, then the homepage that
   `site.json` names, into `<root>/dist/`. `--all` assumed the framework sat beside `pages/`; after the split it is
   a submodule of the site. A single page in a site now builds into the site's `dist/` (else `./dist/`, as before).

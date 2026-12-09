@@ -51,7 +51,8 @@ code { font: 12.5px var(--mono); background: var(--surface-2); padding: 1px 5px;
 /* the header mark: the project's logo redrawn in variables, or the motif glyph for a tool without one */
 .brand .motif { width: 28px; height: 31px; display: block; }
 .brand .here { display: flex; align-items: center; gap: 10px; color: var(--ink); }
-.brand .home { color: var(--muted); font-weight: 500; text-decoration: none; }
+.brand .home { color: var(--muted); font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+.brand .home svg { width: 18px; height: 18px; flex: none; display: block; }   /* the site's mark, home.icon */
 .brand .home:hover, .brand .home:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .brand .sep { color: var(--line-2); font-weight: 400; }
 .top .links { display: flex; gap: 8px; align-items: center; }

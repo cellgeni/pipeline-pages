@@ -490,7 +490,7 @@ function headerMarkup() {
   L.push(`<button class="hl icon" id="theme" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"></button>`);
   const mark = typeof brandMark === "function" ? brandMark() : typeof motifGlyph === "function" ? motifGlyph() : "";
   const home = PAGE.home && PAGE.home.name ? Object.assign({href: "index.html"}, PAGE.home) : null;   // from page.json or site.json; none on its own
-  const crumb = home ? `<a class="home" href="${escH(home.href)}">${escH(home.name)}</a><span class="sep" aria-hidden="true">/</span>` : "";
+  const crumb = home ? `<a class="home" href="${escH(home.href)}">${home.icon || ""}${escH(home.name)}</a><span class="sep" aria-hidden="true">/</span>` : "";
   return `<nav class="brand" aria-label="Breadcrumb">${crumb}<span class="here" aria-current="page">${mark}${PAGE.name}</span></nav><nav class="links" aria-label="Links">${L.join("")}</nav>`;
 }
 function footerMarkup() {

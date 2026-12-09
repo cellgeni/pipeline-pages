@@ -103,6 +103,8 @@ def read_site(root):
         raise BuildError(f"site.json: unknown key {', '.join(bad)} (allowed: {', '.join(sorted(SITE_KEYS))})")
     if "home" in site and not (isinstance(site["home"], dict) and site["home"].get("name")):
         raise BuildError('site.json: "home" is {"href", "name"}')
+    if "icon" in site.get("home", {}) and not str(site["home"]["icon"]).lstrip().startswith("<svg"):
+        raise BuildError('site.json: "home.icon" is an SVG string, "<svg …>…</svg>"')
     return site
 
 
