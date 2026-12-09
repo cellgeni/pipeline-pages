@@ -123,6 +123,8 @@ version rules above apply.
   step, finger-sized dots, an Enlarge button on every picture (scene, hero story, map, plots) that opens it
   readable and scrollable, and Find anything's descriptions wrap. `render.mjs --viewport` captures only
   the screen.
+- **What you get, a list that looks scrollable:** when the file list is taller than its box, it fades out at
+  the edge with more beyond it (bottom, then top as well once scrolled), so it reads as scrollable.
 - **What you get, readable names:** a name's leading placeholders are drawn quieter, ×N marks a
   repeating folder once instead of every file in it, and a page may give `OUTPUT_NAMES` to show example
   names (`my_run.sample1.annotated.h5ad`) with a key above the tree (nf-autoannotate).

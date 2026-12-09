@@ -481,6 +481,9 @@ table.res.cols td:nth-child(2):not(:last-child) { white-space: nowrap; }   /* a 
 .outs { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
 .outs > div { padding: 18px 22px; } .outs > div + div { border-left: 1px solid var(--line); }
 .outs > div:first-child { max-height: 680px; overflow-y: auto; overscroll-behavior: contain; }   /* the tree scrolls on its own when every folder is open */
+.fade-t, .fade-b { --ft: 0px; --fb: 0px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent); }   /* edgeFade(): more above / below */
+.fade-t { --ft: 36px; } .fade-b { --fb: 56px; }
 .otree, .otree ul { list-style: none; margin: 0; padding: 0; }
 .otree { display: grid; gap: 1px; }
 .otree ul { margin-left: 35px; padding-left: 0; border-left: 1px solid var(--line); }   /* a folder's contents, its guide line under the folder icon */

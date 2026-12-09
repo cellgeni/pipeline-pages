@@ -870,6 +870,17 @@ if (typeof addEventListener === "function") addEventListener("resize", queueFit)
    {adata}: an AnnData object as Python prints it, {table}: a data frame, {plot}: a drawing with parts to click,
    {ls}: a folder's contents, {text}: anything else. Peeks are illustrative: `note` says what they are. */
 const outTree = $("outTree"), outDet = $("outDet");
+// A box that scrolls on its own fades at an edge with more beyond it, so it reads as scrollable (the outputs tree)
+function edgeFade(box) {
+  if (!box) return;
+  const set = () => { const more = box.scrollHeight - box.clientHeight;
+    box.classList.toggle("fade-b", more > 2 && box.scrollTop < more - 2);
+    box.classList.toggle("fade-t", more > 2 && box.scrollTop > 2); };
+  box.addEventListener("scroll", set, {passive: true});
+  if (typeof ResizeObserver !== "undefined") { const ro = new ResizeObserver(set); ro.observe(box); [...box.children].forEach(c => ro.observe(c)); }
+  set();
+}
+edgeFade(outTree && outTree.parentElement);
 let outPick = 0;
 const outShut = new Set();                                     // folders the reader closed
 const FILE_KINDS = [[/\.h5ad$/, "h5ad"], [/\.h5$/, "h5"], [/\.(csv|tsv)(\.gz)?$/, "table"], [/\.(png|pdf|svg|jpe?g)$/, "image"],

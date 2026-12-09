@@ -35,7 +35,7 @@ const val = x => typeof x === "function" ? x() : x;   // a chapter field may fol
    `rows` (its columns; `port` = a column that points to data, `opt` = an extra, hollow), the small files
    (`mini`) have one port and `feeds` the step that reads them (`feedIn`: px from the step's top; `feedTurn`:
    where the wire turns, from the step's left edge). `onlyStep`: drawn only while that step is selected. */
-const LAYOUT = {vertical: {rowH: 70}, rowTop: 64, rowGap: 24, sheetPad: 16};   // the vertical map (§3): steps top to bottom, two lanes; a wider gap, as two lines turn under Pool samples
+const LAYOUT = {vertical: {rowH: 70, laneW: 284}, rowTop: 64, rowGap: 24, sheetPad: 16};   // the vertical map (§3): steps top to bottom, two lanes; a wider gap, as two lines turn under Pool samples; a side lane 8 px wider, so --limits_csv fits beside SUBSET_OBJECT without growing its row
 const STAGES = [
   {t: "Inputs",      s: "a sample sheet, four optional files"},
   {t: "Per sample",  s: "× N jobs, in parallel", stack: true},

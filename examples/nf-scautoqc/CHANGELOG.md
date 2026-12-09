@@ -17,6 +17,8 @@
 - **Smaller:** Automatic QC drops zero-count cells first; pooling joins on gene IDs; `only_integrate` names
   each object's outputs after its file; Find doublets runs on every sample (the guide still said it stopped
   under 20 % of genes); Run it says to use Nextflow 24.04 to 25.10.
+- **Even cards:** the side lane is 8 px wider (`laneW: 284`), so `--limits_csv` fits beside `SUBSET_OBJECT`
+  and the first row (Gather matrices, Manual subset) is no longer taller than the others.
 
 ## 2026-12-07 · framework 1.0.0
 
