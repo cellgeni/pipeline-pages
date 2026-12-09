@@ -13,23 +13,38 @@ The guide to how a page is made, in the same format: <https://cellgeni.github.io
 
 ## Use it
 
-**In Claude Code:**
+The skill is in the open [Agent Skills](https://agentskills.io) format (`SKILL.md`). This repository is also a
+plugin that carries it, with a marketplace named `cellgeni`, for the agents that install plugins. Install it
+whichever way your agent takes, then ask: *Make a docs page for ~/path/to/my-pipeline*.
+
+**Claude Code** (plugin):
 
 ```
 /plugin marketplace add cellgeni/pipeline-pages
 /plugin install pipeline-pages@cellgeni
 ```
 
-Then ask: *Make a docs page for ~/path/to/my-pipeline*.
+**Codex and the ChatGPT desktop app** (plugin): add the marketplace, then install **pipeline-pages** from the
+Plugins Directory in the ChatGPT desktop app.
 
-**In claude.ai:** download `pipeline-pages.zip` from the
+```
+codex plugin marketplace add cellgeni/pipeline-pages
+```
+
+**Antigravity** (plugin):
+
+```
+agy plugin install https://github.com/cellgeni/pipeline-pages
+```
+
+**claude.ai** (skill): download `pipeline-pages.zip` from the
 [latest release](https://github.com/cellgeni/pipeline-pages/releases/latest), and upload it under Settings →
 Capabilities → Skills.
 
-**In another AI agent:** the skill is in the open [Agent Skills](https://agentskills.io) format (`SKILL.md`), so
-any agent that reads that format can use it. Unzip `pipeline-pages.zip` into the agent's skills folder, or point
-the agent at `skills/pipeline-pages/SKILL.md` in a clone of this repository. The agent runs the tools itself:
-it needs Python 3, Node 22+ and Chrome on the machine.
+**Any other agent that reads Agent Skills** (skill): unzip `pipeline-pages.zip` into the agent's skills folder,
+or point the agent at `skills/pipeline-pages/SKILL.md` in a clone of this repository.
+
+The agent runs the tools itself, so the machine needs Python 3, Node 22+ and Chrome.
 
 The agent reads the pipeline and asks you what the code can't say: the recommended setup, how the steps group,
 and the page's look. Then it writes the page folder, builds it and checks it. You review the page in the browser
@@ -47,7 +62,9 @@ pinned framework, and ends in a pull request (see its CONTRIBUTING.md).
 | `framework/` | the core (`src/`), the rules (`design.md`), the page API (`PAGE-API.md`), `build.py`, the checks, the changelog |
 | `examples/` | four worked examples, copies of CellGenIT pages; `tools/sync-examples.py` refreshes them |
 | `guide/` | the guide to how a page is made, itself a page |
-| `.claude-plugin/` | the plugin and its marketplace |
+| `plugin.json` | the plugin, in the open Agent Plugins format: read by Codex, ChatGPT and Antigravity |
+| `.agents/plugins/marketplace.json` | the `cellgeni` marketplace, for Codex and ChatGPT |
+| `.claude-plugin/` | the plugin and the `cellgeni` marketplace, for Claude Code (the ChatGPT desktop app reads this marketplace too) |
 
 ## Build and check
 

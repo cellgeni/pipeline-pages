@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bundle the pipeline-pages skill with the framework into one zip: the skill folder for claude.ai (Settings →
-Capabilities → Skills → upload) or any other agent that reads Agent Skills (unzip it into its skills folder). In
-Claude Code, use the plugin instead: /plugin marketplace add cellgeni/pipeline-pages.
+Capabilities → Skills → upload) or any other agent that reads Agent Skills (unzip it into its skills folder).
+Claude Code, Codex, ChatGPT and Antigravity can install the repository as a plugin instead (README).
 
     python3 framework/tools/package-skill.py         # -> dist/pipeline-pages.zip
 

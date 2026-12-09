@@ -58,7 +58,9 @@ version rules above apply.
   `cellgeni/pipeline-pages`, a Claude Code plugin (`/plugin marketplace add cellgeni/pipeline-pages`, then
   `/plugin install pipeline-pages@cellgeni`) with the skill zip on each release for claude.ai and any other
   agent that reads Agent Skills (`SKILL.md`; the description is within the format's 1024 characters, and
-  SKILL.md's paths are relative to the folder it came in, so no agent-specific variable is needed). The skill is
+  SKILL.md's paths are relative to the folder it came in, so no agent-specific variable is needed). The same
+  repository is a plugin for Codex, the ChatGPT desktop app and Antigravity too: a root `plugin.json` in the
+  open Agent Plugins format, and the `cellgeni` marketplace in `.agents/plugins/marketplace.json`. The skill is
   renamed **pipeline-pages** (it was pipeline-docs-page): `skills/pipeline-pages/`, `pipeline-pages.zip`. It
   has two modes: in a checkout of a site with `"pr": true` in `site.json` (CellGenIT's) it adds the page
   through a pull request; anywhere else it makes one standalone page.

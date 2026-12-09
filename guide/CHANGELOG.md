@@ -20,3 +20,4 @@
 - Not on the homepage's pipeline cards (`"listed": false`); the homepage links to it from "Write a guide", with a pill.
 - **Any AI agent, not only Claude:** "Agent skill", and the agent reads, asks and writes; the zip is for claude.ai
   and any other agent that reads Agent Skills.
+  "You run" says Codex, ChatGPT and Antigravity install it as a plugin too.

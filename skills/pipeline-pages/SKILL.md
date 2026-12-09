@@ -11,9 +11,10 @@ explains one step at a time, in a shared system so readers can move between page
 identity on top. A page is a folder of data and drawings; the framework's core draws everything shared,
 and `build.py` turns the folder into one HTML file.
 
-Below, `<root>` is the folder this skill came in: the plugin's root (`${CLAUDE_PLUGIN_ROOT}`) in the Claude Code
-plugin, the unzipped folder that holds this SKILL.md when installed from the release zip, or the top of a clone
-of `cellgeni/pipeline-pages`. The framework is `<root>/framework`; in CellGenIT mode, use the site's pinned copy
+Below, `<root>` is the folder this skill came in. Installed as a plugin (Claude Code, Codex and ChatGPT,
+Antigravity) or used from a clone of `cellgeni/pipeline-pages`, it is two folders above this SKILL.md
+(`../..`; in Claude Code also `${CLAUDE_PLUGIN_ROOT}`). Installed from the release zip, it is the folder that
+holds this SKILL.md. The framework is `<root>/framework`; in CellGenIT mode, use the site's pinned copy
 instead (below). It needs Python 3, and Node 22+ with Chrome for the checks. Read these, under `<root>`, before
 you build or change a page:
 
