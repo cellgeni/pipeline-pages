@@ -162,7 +162,7 @@ const OUTPUTS = [
 `{
   "id": "nf-scautoqc",
   "repo": "https://github.com/cellgeni/nf-scautoqc",
-  "describes": "nf-scautoqc, branch main, container 26-177 (2026-11)",
+  "describes": "nf-scautoqc 26-343, branch main, container 26-177",
   "kind": "single-cell QC",
   "colors": {"light": {"accent": "#3d707f", …}, "dark": {…}},
   …
@@ -171,8 +171,8 @@ const OUTPUTS = [
    h: "The page's data: the map, the steps of the tour, the input views, What you get, Run it's options and the glossary. Every value here comes from the pipeline's code.",
    peek: {lab: "An excerpt", code: "", note: "Trimmed", text:
 `const NODES = [
-  {id: "gather", c: 1, r: 0, stack: true, t: "Gather matrices", s: "gather_matrices"},
-  {id: "runqc",  c: 1, r: 1, stack: true, t: "Automatic QC",    s: "run_qc", chip: "qc"},
+  {id: "gather", c: 1, r: 0, stack: true, t: "Gather matrices", s: "GATHER_MATRICES"},
+  {id: "runqc",  c: 1, r: 1, stack: true, t: "Automatic QC",    s: "RUN_QC", chip: "qc"},
   …
 ];
 const CHAPTERS = [

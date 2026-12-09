@@ -397,7 +397,7 @@ function sceneSubset() {
   h += `<g class="af" ${D(0, 1.6)}><path class="sc-cut" d="M${X0} ${cutY} L${X1} ${cutY}"/><text class="sc-ta" x="${cutX - 6}" y="${cutY + 16}" text-anchor="end">n_genes ≥ 500</text>
     <path class="sc-cut" d="M${cutX} ${Y1} L${cutX} ${Y0}"/><text class="sc-ta" x="${cutX - 4}" y="${Y1 + 4}" text-anchor="end">≤ 100000</text></g>`;
   h += `<g class="ap" ${D(0, 2.2)}>${k.panel(16, 250, 528, 62, 10)}
-    <text class="sc-mono" x="30" y="274">finalize_qc_basic</text>
+    <text class="sc-mono" x="30" y="274">FINALIZE_QC_BASIC</text>
     <text class="sc-ts" x="190" y="274">adds metadata and Scrublet scores, removes no cells or samples</text>
     <text class="sc-mono-s" x="190" y="296">→ scautoqc_pooled_basic.h5ad</text></g>`;
   return h;
@@ -667,7 +667,7 @@ function plotClusterU() {
     .map(([t, f], i) => umapPanel(20 + i * (UW + UGX), 26, UW, t, f)).join("");
 }
 
-/* subset mode, step S2: finalize_qc_basic joins metadata and Scrublet to the pooled subset; nothing is removed */
+/* subset mode, step S2: FINALIZE_QC_BASIC joins metadata and Scrublet to the pooled subset; nothing is removed */
 function sceneFinalizeBasic() {
   const k = kit("finb");
   let h = ARROW + k.defs;

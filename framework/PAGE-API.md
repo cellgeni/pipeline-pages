@@ -132,7 +132,7 @@ const NODES = [
    rows: [{k: "path_to_starsolo", n: "recommended", port: "ss"}, {k: "…", n: "…", port: "x", opt: true}, {k: "…", n: "…", off: true},
           {k: "pkl_*", n: "restarts only", port: "pkl", own: true}]},   // own: wired by WIRES ("sheet.pkl"), not the bus
   {id: "meta", c: 0, y: 352, kind: "file", mini: true, t: "--metadata", s: "…", feeds: "fin", feedIn: 34, feedTurn: -17, opt: true},
-  {id: "gather", c: 1, r: 0, stack: true, t: "Gather matrices", s: "gather_matrices", chip: "qc"},
+  {id: "gather", c: 1, r: 0, stack: true, t: "Gather matrices", s: "GATHER_MATRICES", chip: "qc"},
   {id: "subset", c: 1, r: 3, stack: true, t: "Manual subset", s: "…", dashed: true, modes: ["fetal"], sByMode: {…}},
 ];
 const WIRES = [

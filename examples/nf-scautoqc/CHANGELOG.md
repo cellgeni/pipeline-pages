@@ -1,5 +1,23 @@
 # nf-scautoqc page
 
+## 2026-12-09 · describes nf-scautoqc 26-343, branch main (12e348d), container 26-177 · framework 1.0.0
+
+- **Integration sheet:** `--integration_sheet` sits in the Integrate card, like the other optional files, and
+  opens its format: the six columns and `example_integration_sheet.csv`. The Integrate step, What you get
+  (`6_integration/<name>/`), Run it and Find anything describe several objects from one pooled object.
+- **`EMBED`:** `--batch_key none`, or a sheet row with no batch key, gives PCA, neighbours and UMAP on a CPU
+  instead of scVI (`X_pca`, `uns['integration_params']`). Without a batch key or a sheet the run stops at the
+  start; the builder greys `--batch_key` out when a sheet is ticked.
+- **Renamed in the pipeline:** process names are uppercase (`GATHER_MATRICES`, `RUN_QC`, …) on the map and
+  everywhere else, with a warning about `withName:` and `-resume`; `--gather_mode starsolo` is now
+  `intersection` (the old name still works).
+- **Gather:** `--keep_genes all | filtered | <file>` (for 10x Flex probe sets); with CellBender the `raw`
+  layer comes from the raw matrix in both gather modes; Cell Ranger `multi` per-sample folders
+  (`outs/per_sample_outs/<id>/`), also under `--cr_prefix` in subset mode.
+- **Smaller:** Automatic QC drops zero-count cells first; pooling joins on gene IDs; `only_integrate` names
+  each object's outputs after its file; Find doublets runs on every sample (the guide still said it stopped
+  under 20 % of genes); Run it says to use Nextflow 24.04 to 25.10.
+
 ## 2026-12-07 · framework 1.0.0
 
 - **A shorter map:** the core's compact vertical map (38 px cards, rows 64 apart), with this page at `rowH: 70`

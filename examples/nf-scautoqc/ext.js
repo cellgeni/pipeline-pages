@@ -133,7 +133,7 @@ function compareScene(mode) {
     s += qPanel(16 + k * 180, 40, 168, 220, {title: m, titleCls: m === mode ? "sc-ta" : "sc-ts", hl: m === mode,
       right: `kept ${count(kept)}`, delay: k * .2, dot: i => kept[i] ? "pass" : "fail"});
   });
-  s += `<text class="sc-ts af" style="animation-delay:.9s" x="16" y="290">Filled = kept by <tspan class="sc-mono-s">finalize_qc</tspan>, hollow = removed. Simulated data,</text>
+  s += `<text class="sc-ts af" style="animation-delay:.9s" x="16" y="290">Filled = kept by <tspan class="sc-mono-s">FINALIZE_QC</tspan>, hollow = removed. Simulated data,</text>
     <text class="sc-ts af" style="animation-delay:.9s" x="16" y="306">simplified: 4 of the 10 resolutions, fixed cutoffs instead of a fitted GMM.</text>`;
   return s;
 }
@@ -244,7 +244,7 @@ const QMODES = {
         SIM.WIN.forEach((w, k) => { const p = SIM.cbProp[k], own = SIM.cbFloor[k];
           s += qPanel(16 + k * 180, 40, 168, 250, {title: `mito ≤ ${w} %`, right: passTxt(p), delay: k * .25, dot: i => own[i] ? "pass" : p[i] ? "gold" : "fail"});
           if (k < 2) s += `<text class="sc-ta af" style="animation-delay:${(.6 + k * .25).toFixed(2)}s" x="${190 + k * 180}" y="170" text-anchor="middle">→</text>`; });
-        return s + `<text class="sc-ts af" style="animation-delay:1.2s" x="16" y="310"><tspan class="sc-mono-s">finalize_qc</tspan> keeps cells passing at mito ≤ 80 after propagation.</text>`;
+        return s + `<text class="sc-ts af" style="animation-delay:1.2s" x="16" y="310"><tspan class="sc-mono-s">FINALIZE_QC</tspan> keeps cells passing at mito ≤ 80 after propagation.</text>`;
       } },
     compareFrame("combined")] },
 };

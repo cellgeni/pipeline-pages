@@ -16,7 +16,7 @@
       "title": "scAutoQC method, sctk documentation"
     }
   ],
-  "describes": "nf-scautoqc, branch main, container 26-177 (2026-11)",
+  "describes": "nf-scautoqc 26-343, branch main, container 26-177",
   "public": false,
   "area": "Quality control",
   "kind": "single-cell QC",

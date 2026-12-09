@@ -1,6 +1,6 @@
 const CONFIG = {
   container: "quay.io/cellgeni/scautoqc:26-177",
-  qc_mode: "original", gather_mode: "cellbender", ss_out: "GeneFull", gmm_cutoff: "inner",
+  qc_mode: "original", gather_mode: "cellbender", keep_genes: "all", ss_out: "GeneFull", gmm_cutoff: "inner",
   min_frac: 0.5, consensus_floor: 0.90, n_top_genes: 5000, hvg_strategy: "cell_nuclei_union",
   // read by the framework
   run: "nextflow run cellgeni/nf-scautoqc -r main",
@@ -37,10 +37,10 @@ const val = x => typeof x === "function" ? x() : x;   // a chapter field may fol
    where the wire turns, from the step's left edge). `onlyStep`: drawn only while that step is selected. */
 const LAYOUT = {vertical: {rowH: 70}, rowTop: 64, rowGap: 24, sheetPad: 16};   // the vertical map (§3): steps top to bottom, two lanes; a wider gap, as two lines turn under Pool samples
 const STAGES = [
-  {t: "Inputs",      s: "a sample sheet, three optional files"},
+  {t: "Inputs",      s: "a sample sheet, four optional files"},
   {t: "Per sample",  s: "× N jobs, in parallel", stack: true},
   {t: "Per run",     s: "once, after every sample"},
-  {t: "Integration", s: "once, on a GPU"},
+  {t: "Integration", s: "once per object · scVI on a GPU"},
 ];
 // The sheet's rows follow the input setup. A column the setup doesn't read keeps its place, muted, with no port.
 function sheetRows() {
@@ -60,14 +60,15 @@ const NODES = [
   {id: "metrics", c: 0, y: 268, kind: "file", mini: true, t: "--metrics_csv", s: "custom QC bounds", feeds: "runqc", feedIn: 32, opt: true},
   {id: "limits",  c: 0, y: 310, kind: "file", mini: true, t: "--limits_csv",  s: "subset mode only", feeds: "subset", dashed: true, onlyStep: "subset"},
   {id: "meta",    c: 0, y: 352, kind: "file", mini: true, t: "--metadata",    s: "per-sample metadata", feeds: "fin", feedIn: 34, feedTurn: -17, opt: true},
-  {id: "gather", c: 1, r: 0, stack: true, t: "Gather matrices", s: "gather_matrices"},
-  {id: "runqc",  c: 1, r: 1, stack: true, t: "Automatic QC",    s: "run_qc", chip: "qc"},
-  {id: "dbl",    c: 1, r: 2, stack: true, t: "Find doublets",   s: "find_doublets", chip: "doublet", lane: 1},   // runs alongside pooling
-  {id: "subset", c: 1, r: 3, stack: true, t: "Manual subset",   s: "subset_object · subset mode", vs: "subset_object", dashed: true, lane: 1, row: "gather"},
-  {id: "finb",   c: 2, r: 1, t: "Finalize (basic)", s: "finalize_qc_basic · subset mode", vs: "finalize_qc_basic", dashed: true, lane: 1, row: "fin"},
-  {id: "pool",   c: 2, r: 2, t: "Pool samples",     s: "pool_all"},
-  {id: "fin",    c: 2, r: 3, t: "Finalize QC",      s: "finalize_qc"},
-  {id: "integ",  c: 3, r: 3, t: "Integrate",        s: "→ scautoqc_integrated.h5ad", chip: "scvi"},
+  {id: "isheet",  c: 0, y: 394, kind: "file", mini: true, t: "--integration_sheet", s: "several objects", feeds: "integ", feedIn: 34, opt: true},
+  {id: "gather", c: 1, r: 0, stack: true, t: "Gather matrices", s: "GATHER_MATRICES"},
+  {id: "runqc",  c: 1, r: 1, stack: true, t: "Automatic QC",    s: "RUN_QC", chip: "qc"},
+  {id: "dbl",    c: 1, r: 2, stack: true, t: "Find doublets",   s: "FIND_DOUBLETS", chip: "doublet", lane: 1},   // runs alongside pooling
+  {id: "subset", c: 1, r: 3, stack: true, t: "Manual subset",   s: "SUBSET_OBJECT · subset mode", vs: "SUBSET_OBJECT", dashed: true, lane: 1, row: "gather"},
+  {id: "finb",   c: 2, r: 1, t: "Finalize (basic)", s: "FINALIZE_QC_BASIC · subset mode", vs: "FINALIZE_QC_BASIC", dashed: true, lane: 1, row: "fin"},
+  {id: "pool",   c: 2, r: 2, t: "Pool samples",     s: "POOL_ALL"},
+  {id: "fin",    c: 2, r: 3, t: "Finalize QC",      s: "FINALIZE_QC"},
+  {id: "integ",  c: 3, r: 3, t: "Integrate",        s: "INTEGRATE · EMBED", chip: "scvi"},
 ];
 // Steps in the same column are linked by a chevron, not an arrow (it points up when the next step is above).
 // Every arrow enters the left edge of its box; `o` sets where it leaves/enters (px from the box top) and nudges
@@ -97,7 +98,7 @@ const LEGEND = {
 const CHAPTERS = [
   { short: "Gather", nodes: ["gather"], tag: "per sample, in parallel",
     t: "Gather every matrix into one object",
-    p: () => `<code>gather_matrices</code> reads every count table for one sample, lines them up by barcode and gene, and saves one AnnData file (<code>.h5ad</code>, the standard Python format for single-cell data). ` + (SETUP.cb
+    p: () => `<code>GATHER_MATRICES</code> reads every count table for one sample, lines them up by barcode and gene, and saves one AnnData file (<code>.h5ad</code>, the standard Python format for single-cell data). ` + (SETUP.cb
       ? `The main matrix comes from CellBender; uncorrected ${AL()} counts become the <code>raw</code> layer`
       : `Without CellBender, the main matrix is ${byS("STARsolo's", "Cell Ranger's")} filtered matrix, and the <code>raw</code> layer holds the same counts`)
       + byS(", and Velocyto adds <code>spliced</code>, <code>unspliced</code> and <code>ambiguous</code> layers.", ". Cell Ranger has no Velocyto counts, so there are no spliced layers."),
@@ -105,24 +106,26 @@ const CHAPTERS = [
     io: () => [["Runs", "<code>bin/gather_matrices.py</code>"],
          ["Reads", [byS(`<code>output/${CONFIG.ss_out}/filtered/</code>`, "<code>filtered_feature_bc_matrix.h5</code>"),
                     ...(isSS() ? ["<code>output/Velocyto/raw/</code>"] : []), ...(SETUP.cb ? ["<code>cellbender.h5</code>"] : [])].join(", ")
-                   + (SETUP.cb ? `. With <code>--gather_mode cellbender</code>, the raw layer comes from ${byS("the <code>raw/</code> matrix", "<code>raw_feature_bc_matrix.h5</code>")} beside it` : "")],
+                   + (SETUP.cb ? `. With CellBender, the raw layer comes from ${byS("the <code>raw/</code> matrix", "<code>raw_feature_bc_matrix.h5</code>")} beside it` : "")
+                   + byS("", ". A Cell Ranger <code>multi</code> run is read from the sample's own <code>outs/per_sample_outs/&lt;id&gt;/</code> (<code>sample_filtered_feature_bc_matrix.h5</code>)")],
+         ["Genes", "every gene (<code>--keep_genes all</code>, the default); <code>filtered</code> keeps only the filtered matrix's genes, e.g. the probe set of 10x Flex"],
          ["Writes", "<code>1_gathered_objects/&lt;id&gt;.gene_velo_cellbender.filtered.h5ad</code> (the name is the same whatever the inputs)"],
          ["Resources", "1 CPU · 8 GB × attempt · up to 10 samples at once"]],
     why: () => SETUP.cb
       ? `<b>Before and after in one file makes two key metrics possible.</b> CellBender versus raw counts gives <code>percent_soup</code>; ${byS("the Velocyto layers give <code>percent_spliced</code>", "with Cell Ranger there are no Velocyto layers, so <code>percent_spliced</code> can't be measured")}. Genes are matched by name, so a mismatch stops the run rather than misaligning data.`
       : `<b>One file per sample, whatever came in.</b> Without CellBender there is no before and after, so <code>percent_soup</code> will be 0; ${byS("the Velocyto layers still give <code>percent_spliced</code>", "with Cell Ranger, <code>percent_spliced</code> is missing too")}. Genes are matched by name, so a mismatch stops the run rather than misaligning data.`,
     rule: () => SETUP.cb
-      ? `cells kept = CellBender barcodes (<code>cellbender</code>, default) · CellBender ∩ ${AL()} filtered barcodes (<code>starsolo</code>) · <code>auto</code>: cell → cellbender, nuclei → starsolo`
+      ? `cells kept = CellBender barcodes (<code>cellbender</code>, default) · CellBender ∩ ${AL()} filtered barcodes (<code>intersection</code>) · <code>auto</code>: cell → cellbender, nuclei → intersection`
       : `cells kept = ${AL()} filtered barcodes · <code>--gather_mode</code> only matters when CellBender is given`,
     scene: sceneGather },
 
   { short: "Automatic QC", nodes: ["runqc"], tag: "per sample, in parallel",
     parts: [
       { label: "Measure", t: "Measure every cell",
-        p: () => `<code>run_qc</code> first scores each barcode on ${byS("eight", "seven")} metrics: molecules and genes; the share of reads from mitochondrial, ribosomal and haemoglobin genes; the share in its top 50 genes; ${byS("how much CellBender removed as ambient soup; and the spliced share.", "and how much CellBender removed as ambient soup. Cell Ranger gives no spliced counts, so <code>percent_spliced</code> is left out.")}${SETUP.cb ? "" : " Without CellBender nothing was removed, so <code>percent_soup</code> is 0 for every cell."} With <code>--celltypist_model</code>, CellTypist (an automatic cell-type classifier) also labels each cell.`,
+        p: () => `<code>RUN_QC</code> first scores each barcode on ${byS("eight", "seven")} metrics: molecules and genes; the share of reads from mitochondrial, ribosomal and haemoglobin genes; the share in its top 50 genes; ${byS("how much CellBender removed as ambient soup; and the spliced share.", "and how much CellBender removed as ambient soup. Cell Ranger gives no spliced counts, so <code>percent_spliced</code> is left out.")}${SETUP.cb ? "" : " Without CellBender nothing was removed, so <code>percent_soup</code> is 0 for every cell."} With <code>--celltypist_model</code>, CellTypist (an automatic cell-type classifier) also labels each cell.`,
         tags: [["tool", "sctk"], ["tool", "CellTypist"], ["opt", "--celltypist_model gut"]],
         io: () => [["Runs", "<code>bin/qc.py</code>: <code>run_celltypist</code>, then <code>calculate_qc</code>"],
-             ["Reads", "the gathered <code>.h5ad</code>"],
+             ["Reads", "the gathered <code>.h5ad</code>; cells with zero counts (emptied by CellBender) are dropped first"],
              ["Adds", `<code>n_counts</code>, <code>percent_mito</code>, <code>percent_soup</code>${byS(", <code>percent_spliced</code>", "")}, … + a label per CellTypist model`],
              ["Resources", "1 CPU · 16 GB × attempt · up to 10 samples at once"]],
         why: "<b>No single metric can tell a broken cell from an unusual one.</b> A high mitochondrial share can mean a dying cell or a very active one, so the next part reads all the metrics together.",
@@ -154,7 +157,7 @@ const CHAPTERS = [
 
   { short: "Pool", nodes: ["pool"], tag: "once per run",
     t: "Pool all samples into one object",
-    p: "<code>pool_all</code> waits until every sample has finished QC, then stacks them into one object. Each barcode gets its sample ID appended so barcodes stay unique, and each cell carries its sample's <code>cell_or_nuclei</code> label. Gene-level counts are summed across samples, and every sample's GMM cutoffs are combined into one table.",
+    p: "<code>POOL_ALL</code> waits until every sample has finished QC, then stacks them into one object. Each barcode gets its sample ID appended so barcodes stay unique, and each cell carries its sample's <code>cell_or_nuclei</code> label. Samples are joined on gene IDs when every sample has them (otherwise on gene symbols), gene-level counts are summed across samples, and every sample's GMM cutoffs are combined into one table.",
     tags: [["tool", "anndata"]],
     io: [["Runs", "<code>bin/pool_all.py</code>"],
          ["Reads", "every <code>*_postqc.h5ad</code> and <code>*_qc_thresholds.csv</code>"],
@@ -166,7 +169,7 @@ const CHAPTERS = [
 
   { short: "Finalize", nodes: ["fin"], tag: "once per run",
     t: "Annotate, flag and filter",
-    p: "<code>finalize_qc</code> joins your optional metadata by <code>sampleID</code> and the Scrublet scores by barcode, marks cell-cycle, immunoglobulin and T-cell-receptor genes, and counts passing cells per sample. It keeps the cells that passed QC and drops samples where almost nothing passed.",
+    p: "<code>FINALIZE_QC</code> joins your optional metadata by <code>sampleID</code> and the Scrublet scores by barcode, marks cell-cycle, immunoglobulin and T-cell-receptor genes, and counts passing cells per sample. It keeps the cells that passed QC and drops samples where almost nothing passed.",
     tags: [["tool", "pandas + sctk"], ["opt", "--metadata"]],
     io: [["Runs", "<code>bin/finalize_qc.py</code>"],
          ["Keeps", "<code>original</code>: <code>good_qc_cluster ≤ 80</code> · <code>combined</code>: <code>consensus_pass_auto_filter ≤ 80</code> · <code>multires</code>: <code>keep_multires</code>"],
@@ -176,24 +179,24 @@ const CHAPTERS = [
     rule: "drop a whole sample if <code>passQC_frac80</code> &lt; 0.1 and <code>passQC_count80</code> &lt; 100",
     scene: sceneFinalize },
 
-  { short: "Integrate", nodes: ["integ"], tag: "once per run · GPU",
+  { short: "Integrate", nodes: ["integ"], tag: "once per object · GPU for scVI",
     t: "Integrate samples with scVI",
-    p: "Samples differ for technical as well as biological reasons (batch effects). scVI, a neural-network model, learns a 20-number summary of each cell that keeps the biology but corrects for <code>--batch_key</code>, depth and mitochondrial share. It trains on highly variable genes (HVGs), without stringent doublets or cell-cycle genes.",
-    tags: [["tool", "scVI"], ["opt", "--batch_key"], ["opt", `--hvg_strategy ${CONFIG.hvg_strategy}`]],
-    io: [["Runs", "<code>bin/integration.py</code>"],
+    p: "Samples differ for technical as well as biological reasons (batch effects). scVI, a neural-network model, learns a 20-number summary of each cell that keeps the biology but corrects for <code>--batch_key</code>, depth and mitochondrial share. It trains on highly variable genes (HVGs), without stringent doublets or cell-cycle genes. Without a batch key (<code>none</code>), <code>EMBED</code> runs instead, on a CPU: PCA, neighbours and UMAP, no integration. An <code>--integration_sheet</code> makes several objects from the pooled one, one per row, each with its own cells and batch key.",
+    tags: [["tool", "scVI"], ["opt", "--batch_key"], ["opt", `--hvg_strategy ${CONFIG.hvg_strategy}`], ["opt", "--integration_sheet"]],
+    io: [["Runs", "<code>bin/integration.py</code>: in <code>INTEGRATE</code> with a batch key, in <code>EMBED</code> without one"],
          ["Reads", "<code>scautoqc_pooled_filtered.h5ad</code> (backed mode, to save memory)"],
-         ["Writes", "<code>scautoqc_integrated.h5ad</code> (+ <code>X_scvi</code>, UMAP), <code>6_models/scvi_model.pkl</code>, <code>elbo_training.png</code>"],
-         ["Resources", "1 CPU + 1 GPU (16 GB) · max(8 GB, input GB × 18, rounded up to 8 GB) × attempt; on Sanger: the <code>gpu</code> queue on farm22, <code>cub22-inference</code> with <code>--sanger_gpu_hpc cub22</code>"]],
+         ["Writes", "<code>scautoqc_integrated.h5ad</code> (+ <code>X_scvi</code>, UMAP), <code>6_models/scvi_model.pkl</code>, <code>elbo_training.png</code>; <code>EMBED</code>: <code>X_pca</code> and UMAP only. A sheet row writes <code>6_integration/&lt;name&gt;/scautoqc_integrated_&lt;name&gt;.h5ad</code> and its model files."],
+         ["Resources", "1 CPU + 1 GPU (16 GB) · max(8 GB, input GB × 18, rounded up to 8 GB) × attempt; on Sanger: the <code>gpu</code> queue on farm22, <code>cub22-inference</code> with <code>--sanger_gpu_hpc cub22</code>; <code>EMBED</code>: the same, with no GPU"]],
     why: "<b>HVGs are chosen for cells and nuclei separately, then combined.</b> The two express genes differently, so one shared list would favour whichever is more common. The output keeps every gene, but only the cells scVI trained on: stringent doublets are not in it.",
-    rule: "train on HVGs(cell) ∪ HVGs(nuclei), up to 5000 each, minus cell-cycle genes and stringent doublets",
+    rule: "train on HVGs(cell) ∪ HVGs(nuclei), up to 5000 each, minus cell-cycle genes and stringent doublets · with a sheet, per row, on that row's cells",
     scene: sceneIntegrate },
 
   { short: "Manual subset", nodes: ["subset"], tag: "per sample, in parallel",
     t: "Your own cutoffs instead of automatic QC",
-    p: "With <code>-entry subset</code> the automatic QC is skipped, whatever the input setup above. <code>subset_object</code> reads a plain list of sample IDs and each sample's Cell Ranger output under <code>--cr_prefix</code>, computes the same QC metrics, removes mouse cells and genes if a human–mouse <code>gem_classification</code> file is present, and keeps only cells inside your limits. Doublet scoring and pooling run as usual; <code>finalize_qc_basic</code> adds scores and metadata but removes nothing.",
+    p: "With <code>-entry subset</code> the automatic QC is skipped, whatever the input setup above. <code>SUBSET_OBJECT</code> reads a plain list of sample IDs and each sample's Cell Ranger output under <code>--cr_prefix</code>, computes the same QC metrics, removes mouse cells and genes if a human–mouse <code>gem_classification</code> file is present, and keeps only cells inside your limits. Doublet scoring and pooling run as usual; <code>FINALIZE_QC_BASIC</code> adds scores and metadata but removes nothing.",
     tags: [["opt", "-entry subset"], ["opt", "--limits_csv"], ["opt", "--cr_prefix"]],
     io: [["Runs", "<code>bin/subset.py</code>"],
-         ["Reads", "<code>--SAMPLEFILE</code> (sample IDs only), Cell Ranger <code>filtered_feature_bc_matrix</code> under <code>--cr_prefix</code>, <code>--limits_csv</code>; <code>finalize_qc_basic</code> also joins <code>--metadata</code>"],
+         ["Reads", "<code>--SAMPLEFILE</code> (sample IDs only), Cell Ranger <code>filtered_feature_bc_matrix</code> under <code>--cr_prefix</code> (<code>&lt;cr_prefix&gt;/&lt;id&gt;</code>, or a pooled <code>multi</code> run's <code>&lt;cr_prefix&gt;/&lt;run&gt;/outs/per_sample_outs/&lt;id&gt;</code>), <code>--limits_csv</code>; <code>FINALIZE_QC_BASIC</code> also joins <code>--metadata</code>"],
          ["Writes", "<code>2_qc_objects/&lt;id&gt;_&lt;id&gt;_subsetted.h5ad</code>"],
          ["Resources", "1 CPU · 8 GB × attempt"]],
     why: "<b>For when you already know your cutoffs.</b> Use it to reproduce a published filter exactly, or for data the automatic QC wasn't built for. No integration runs in this mode.",
@@ -201,7 +204,7 @@ const CHAPTERS = [
     scene: sceneSubset },
   { short: "Finalize (basic)", nodes: ["finb"], tag: "once per run",
     t: "Pool, flag, and keep every cell",
-    p: "After Scrublet and pooling, <code>finalize_qc_basic</code> joins your optional <code>--metadata</code> by <code>sampleID</code> and the Scrublet scores by barcode, flags doublets and marks cell-cycle, immunoglobulin and T-cell-receptor genes. Nothing is removed after your limits.",
+    p: "After Scrublet and pooling, <code>FINALIZE_QC_BASIC</code> joins your optional <code>--metadata</code> by <code>sampleID</code> and the Scrublet scores by barcode, flags doublets and marks cell-cycle, immunoglobulin and T-cell-receptor genes. Nothing is removed after your limits.",
     tags: [["opt", "--metadata"]],
     io: [["Runs", "<code>bin/finalize_qc_basic.py</code>"], ["Reads", "the pooled subset and every <code>*_scrublet.csv</code>; <code>--metadata</code> if given"],
          ["Writes", "<code>scautoqc_pooled_basic.h5ad</code>"], ["Resources", "as Finalize"]],
@@ -229,7 +232,7 @@ const INPUTS = {
     rows: () => [
       ["<code>sampleID</code>", "yes", "a unique ID; it is appended to every barcode, and <code>--metadata</code> joins on it"],
       isSS() ? ["<code>path_to_starsolo</code>", "yes", `the STARsolo folder: reads <code>output/${CONFIG.ss_out}/filtered/</code> (<code>--ss_out</code>) and <code>output/Velocyto/raw/</code>`]
-             : ["<code>path_to_cellranger</code>", "yes", "the folder holding <code>filtered_feature_bc_matrix.h5</code> (Cell Ranger's <code>outs/</code>); no Velocyto counts"],
+             : ["<code>path_to_cellranger</code>", "yes", "a Cell Ranger <code>count</code> or <code>multi</code> folder or its <code>outs/</code>: reads <code>filtered_feature_bc_matrix.h5</code>, or for <code>multi</code> the sample's <code>per_sample_outs/&lt;id&gt;/</code>; no Velocyto counts"],
       SETUP.cb ? ["<code>path_to_cellbender</code>", "recommended", "the CellBender folder: reads <code>cellbender.h5</code> (<code>--cellbender_input</code>)"]
                : ["<code>path_to_cellbender</code>", "left out", `without it, cells come from ${AL()}'s filtered matrix and <code>percent_soup</code> is 0`],
       ["<code>cell_or_nuclei</code>", "no", "<code>cell</code> or <code>nuclei</code>: picks the QC bounds (and, with <code>--gather_mode auto</code>, the gather mode); empty = <code>cell</code>"]],
@@ -241,24 +244,24 @@ const INPUTS = {
     scene: sceneSheet },
 
   metrics: { flag: "<code>--metrics_csv</code>", t: "example_cutoffs_qc.csv",
-    p: "Optional. Replaces <code>run_qc</code>'s built-in GMM settings for every sample: one row per core metric, with the outer bounds the GMM must stay inside. Without it, the bounds for <code>cell</code> or <code>nuclei</code> samples are used.",
+    p: "Optional. Replaces <code>RUN_QC</code>'s built-in GMM settings for every sample: one row per core metric, with the outer bounds the GMM must stay inside. Without it, the bounds for <code>cell</code> or <code>nuclei</code> samples are used.",
     head: ["Column", "Required", "What it holds"],
     rows: [["(first, unnamed)", "yes", "the metric: <code>n_counts</code>, <code>n_genes</code>, <code>percent_mito</code>, <code>percent_spliced</code>"],
            ["<code>min</code>, <code>max</code>", "yes", "outer bounds; <code>None</code> or empty = no bound"],
            ["<code>scale</code>", "yes", "<code>log</code> in the example"],
            ["<code>side</code>", "yes", "<code>min_only</code>, <code>max_only</code> or <code>both</code>: which cutoffs the GMM may set"],
            ["<code>min_pass_rate</code>", "yes", "<code>0.1</code> in the example"]],
-    note: () => (isSS() ? "" : "<b>Keep the <code>percent_spliced</code> row even with Cell Ranger:</b> <code>run_qc</code> deletes it when there are no spliced layers, and stops with an error if it is missing. ")
+    note: () => (isSS() ? "" : "<b>Keep the <code>percent_spliced</code> row even with Cell Ranger:</b> <code>RUN_QC</code> deletes it when there are no spliced layers, and stops with an error if it is missing. ")
       + "In <code>original</code> and <code>combined</code> modes the <code>percent_mito</code> <code>max</code> is replaced by each mito window (20, 50, 80).",
     example: ",min,max,scale,side,min_pass_rate\n\"n_counts\",200,None,\"log\",\"min_only\",0.1\n\"n_genes\",100,None,\"log\",\"min_only\",0.1\n\"percent_mito\",0.1,,\"log\",\"max_only\",0.1\n\"percent_spliced\",50,97.5,\"log\",\"both\",0.1",
     exampleLab: "example_cutoffs_qc.csv, from the repository",
     rule: "one row per core metric, read as <code>(min, max, scale, side, min_pass_rate)</code> for the GMM",
     scene: () => sceneCsv({p: "m", file: "example_cutoffs_qc.csv", head: ["", "min", "max", "side"], cols: [0, 112, 160, 214],
       rows: [["n_counts", "200", "None", "min_only"], ["n_genes", "100", "None", "min_only"], ["percent_mito", "0.1", "", "max_only"], ["percent_spliced", "50", "97.5", "both"]],
-      to: {y: 120, t: "Automatic QC", s: "run_qc"}, cap: ["The GMM looks for each cutoff inside these bounds, per sample.", isSS() ? "Columns scale and min_pass_rate are left out of the drawing." : "With Cell Ranger, the percent_spliced row is read and then dropped."]}) },
+      to: {y: 120, t: "Automatic QC", s: "RUN_QC"}, cap: ["The GMM looks for each cutoff inside these bounds, per sample.", isSS() ? "Columns scale and min_pass_rate are left out of the drawing." : "With Cell Ranger, the percent_spliced row is read and then dropped."]}) },
 
   limits: { flag: "<code>--limits_csv</code>", t: "example_cutoffs_subset.csv",
-    p: "Only for <code>-entry subset</code>. One row per QC metric with the lowest and highest value a cell may have; <code>subset_object</code> keeps only the cells inside every limit. Without the flag, the repository's example file is used.",
+    p: "Only for <code>-entry subset</code>. One row per QC metric with the lowest and highest value a cell may have; <code>SUBSET_OBJECT</code> keeps only the cells inside every limit. Without the flag, the repository's example file is used.",
     head: ["Column", "Required", "What it holds"],
     rows: [["<code>metric</code>", "yes", "a QC column computed by <code>subset.py</code>, e.g. <code>n_counts</code>, <code>n_genes</code>, <code>percent_mito</code>"],
            ["<code>low</code>", "no", "keep cells with metric ≥ <code>low</code>; empty = no lower limit"],
@@ -269,7 +272,7 @@ const INPUTS = {
     rule: "keep a cell only if <code>low</code> ≤ metric ≤ <code>high</code> on every row; an empty limit is skipped",
     scene: () => sceneCsv({p: "l", file: "example_cutoffs_subset.csv", dash: true, head: ["metric", "low", "high"], cols: [0, 130, 200],
       rows: [["n_counts", "", "100000"], ["n_genes", "500", ""], ["percent_mito", "", "20"]],
-      to: {y: 90, t: "Manual subset", s: "subset_object"}, cap: ["Each row is one limit; a cell must be inside all of them.", "Empty cells mean no limit on that side."]}) },
+      to: {y: 90, t: "Manual subset", s: "SUBSET_OBJECT"}, cap: ["Each row is one limit; a cell must be inside all of them.", "Empty cells mean no limit on that side."]}) },
 
   meta: { flag: "<code>--metadata</code>", t: "metadata.csv",
     p: "Optional. One row per sample, with any columns you like (donor, tissue, …). Finalize joins them onto every cell by <code>sampleID</code>, so each cell carries its sample's details. In <code>subset</code> mode, Finalize (basic) does the same.",
@@ -280,7 +283,24 @@ const INPUTS = {
     rule: "joined on <code>sampleID</code>, keeping every cell; a sample not in the file gets empty values",
     scene: () => sceneCsv({p: "d", file: "metadata.csv", head: ["sampleID", "your columns …"], cols: [0, 130],
       rows: [["sample1", "…"], ["sample2", "…"], ["sample3", "…"]],
-      to: {y: 90, t: "Finalize QC", s: "finalize_qc"}, cap: ["One row per sample; every cell of that sample gets its values.", "The column names are yours; only sampleID is required."]}) },
+      to: {y: 90, t: "Finalize QC", s: "FINALIZE_QC"}, cap: ["One row per sample; every cell of that sample gets its values.", "The column names are yours; only sampleID is required."]}) },
+
+  isheet: { flag: "<code>--integration_sheet</code>", t: "example_integration_sheet.csv",
+    p: "Optional. Makes several objects from the one pooled object instead of one: one row per object, each with its own cells, batch key and output folder. Rows with a batch key are integrated with scVI in <code>INTEGRATE</code>, on a GPU; rows without one get PCA, neighbours and UMAP in <code>EMBED</code>, on a CPU. Read by <code>all</code>, <code>after_qc</code> and <code>only_integrate</code>.",
+    head: ["Column", "Required", "What it holds"],
+    rows: [["<code>name</code>", "yes", "unique; letters, digits, <code>.</code>, <code>_</code> and <code>-</code>. Names the folder <code>6_integration/&lt;name&gt;/</code> and the files in it"],
+           ["<code>batch_key</code>", "no", "obs column scVI corrects for; empty or <code>none</code> = PCA/UMAP only"],
+           ["<code>subset_key</code>", "no", "obs column to pick cells by, e.g. one from <code>--metadata</code>; give it with <code>subset_values</code> or not at all"],
+           ["<code>subset_values</code>", "no", "values of <code>subset_key</code> to keep, separated by <code>;</code>"],
+           ["<code>hvg_batch_key</code>", "no", "this row's <code>--hvg_batch_key</code>; empty = the global one"],
+           ["<code>obj</code>", "no", "<code>only_integrate</code>: the object this row reads; empty = <code>--path_for_scvi</code>. The other modes ignore it"]],
+    note: "With a sheet, <code>--batch_key</code> is not read. <code>--n_top_genes</code>, <code>--hvg_strategy</code> and <code>--hvg_span</code> apply to every row. Each row drops stringent doublets and cell-cycle genes and picks its HVGs on its own cells; a <code>subset_values</code> value missing from the column stops the run.",
+    example: "name,batch_key,subset_key,subset_values\nall,sampleID,,\nimmune,donor,compartment,Immune\nepithelial_stromal,sampleID,compartment,Epithelial;Stromal\nlung_only,,tissue,lung",
+    exampleLab: "example_integration_sheet.csv, from the repository",
+    rule: "one row = one object · <code>name</code> unique · a row without <code>batch_key</code> runs <code>EMBED</code>, not scVI",
+    scene: () => sceneCsv({p: "i", file: "example_integration_sheet.csv", head: ["name", "batch_key", "subset_key", "subset_values"], cols: [0, 80, 150, 240],
+      rows: [["all", "sampleID", "", ""], ["immune", "donor", "compartment", "Immune"], ["lung_only", "", "tissue", "lung"]],
+      to: {y: 90, t: "Integrate", s: "INTEGRATE"}, cap: ["Each row is one object: its own cells, batch key and output folder.", "lung_only has no batch key, so it gets PCA and UMAP in EMBED, not scVI."]}) },
 };
 
 /* ───────────── Glossary (§5) ───────────── */
@@ -304,7 +324,7 @@ const RUN = [
   { id: "all", nodes: ["sheet", "gather", "runqc", "dbl", "pool", "fin", "integ"],
     t: "Everything, start to finish",
     p: "Gathers, QCs and scores every sample, pools them, filters, and integrates with scVI. This is the usual choice for a new dataset.",
-    need: "<code>--SAMPLEFILE</code>, and <code>--batch_key</code> for scVI. Optional: <code>--metadata</code>, <code>--celltypist_model</code>." },
+    need: "<code>--SAMPLEFILE</code>, and <code>--batch_key</code> for scVI (<code>none</code>: PCA/UMAP only) or an <code>--integration_sheet</code>. Optional: <code>--metadata</code>, <code>--celltypist_model</code>." },
   { id: "only_qc", nodes: ["sheet", "gather", "runqc", "dbl"],
     t: "Per-sample QC only",
     p: "Stops after doublet scoring. Use it to look at the per-sample QC plots before committing to pooling and integration, then continue with <code>after_qc</code>.",
@@ -312,7 +332,7 @@ const RUN = [
   { id: "after_qc", nodes: ["sheet", "pool", "fin", "integ"],
     t: "Pick up where only_qc stopped",
     p: "Starts from existing post-QC objects and Scrublet CSVs, then pools, filters and integrates. Handy for adding metadata or changing the batch key without redoing QC.",
-    need: "<code>--SAMPLEFILE</code>, <code>--postqc_path</code> (a <code>2_qc_objects/</code> folder) and <code>--scrublet_path</code> (a <code>3_doublet_scores/</code> folder).",
+    need: "<code>--SAMPLEFILE</code>, <code>--batch_key</code> or an <code>--integration_sheet</code>, <code>--postqc_path</code> (a <code>2_qc_objects/</code> folder) and <code>--scrublet_path</code> (a <code>3_doublet_scores/</code> folder).",
     warn: "<code>--SAMPLEFILE</code> must list the same samples as the objects in <code>--postqc_path</code>." },
   { id: "until_integrate", nodes: ["sheet", "gather", "runqc", "dbl", "pool", "fin"],
     t: "Everything except the GPU step",
@@ -320,8 +340,8 @@ const RUN = [
     need: "<code>--SAMPLEFILE</code> and the input paths." },
   { id: "only_integrate", nodes: ["integ"],
     t: "Integration only",
-    p: "Runs scVI on an object you already have. Give one .h5ad, or a CSV listing several; each one is integrated as a separate task.",
-    need: "<code>--path_for_scvi</code> and <code>--batch_key</code>. Set <code>--from_scautoqc false</code> if the object lacks the <code>stringent_doublet</code> and <code>cc</code> columns." },
+    p: "Runs scVI on an object you already have. Give one .h5ad, or a CSV listing several: each one is integrated as a separate task and its outputs are named after its file, in <code>6_integration/&lt;file&gt;/</code>. An <code>--integration_sheet</code> can name each row's object in its <code>obj</code> column.",
+    need: "<code>--path_for_scvi</code> (or the sheet's <code>obj</code> column) and <code>--batch_key</code> or a sheet. Set <code>--from_scautoqc false</code> if the object lacks the <code>stringent_doublet</code> and <code>cc</code> columns." },
   { id: "subset", nodes: ["sheet", "subset", "dbl", "pool", "finb"], order: ["subset", "dbl", "pool", "finb"],
     t: "Manual cutoffs, no automatic QC",
     p: "Reads Cell Ranger output, keeps cells inside your limits, scores doublets, pools, and adds metadata without removing anything. No integration.",
@@ -343,9 +363,10 @@ const OPTS = [
   {g: "Inputs", f: "--scrublet_path", t: "text", v: "results/3_doublet_scores", only: ["after_qc"], req: () => true, h: () => "Scrublet CSV folder"},
   {g: "Inputs", f: "--path_for_scvi", t: "text", v: "scautoqc_pooled_filtered.h5ad", only: ["only_integrate"], req: () => true, h: () => "an <code>.h5ad</code>, or a CSV of several"},
   {g: "Inputs", f: "--limits_csv", t: "text", v: "cutoffs.csv", nodes: ["subset"], on: true, h: () => "default: <code>example_cutoffs_subset.csv</code>"},
-  {g: "QC", f: "--gather_mode", t: "sel", vals: ["cellbender", "auto", "starsolo"], nodes: ["gather"], when: () => SETUP.cb, reveal: () => setSetup("cb", true), h: () => "which barcodes are cells, with CellBender"},
+  {g: "QC", f: "--gather_mode", t: "sel", vals: ["cellbender", "auto", "intersection"], nodes: ["gather"], when: () => SETUP.cb, reveal: () => setSetup("cb", true), h: () => "which barcodes are cells, with CellBender"},
+  {g: "QC", f: "--keep_genes", t: "text", v: "filtered", nodes: ["gather"], h: () => "<code>all</code> (default), <code>filtered</code> or a gene list file"},
   {g: "QC", f: "--qc_mode", t: "sel", vals: ["original", "multires", "combined"], nodes: ["runqc", "fin"],
-   h: m => has(m, "runqc") ? "how cells are kept" : "<b>match the mode <code>run_qc</code> used</b>: Finalize filters on its columns"},
+   h: m => has(m, "runqc") ? "how cells are kept" : "<b>match the mode <code>RUN_QC</code> used</b>: Finalize filters on its columns"},
   {g: "QC", f: "--consensus_floor", t: "text", v: "0.90", nodes: ["runqc"], h: () => "rescue floor, 0 to 1",
    dis: bd => { const q = bd.o["--qc_mode"]; return q.on && q.v !== "original" ? "" : "only with --qc_mode multires or combined"; },
    bad: v => !(v.trim() !== "" && +v >= 0 && +v <= 1) && "must be between 0 and 1"},
@@ -353,7 +374,9 @@ const OPTS = [
   {g: "QC", f: "--celltypist_model", t: "text", v: "gut", nodes: ["runqc"], on: true, h: () => "<code>gut</code> or <code>name:model.pkl</code>"},
   {g: "QC", f: "--metrics_csv", t: "text", v: "metrics.csv", nodes: ["runqc"], h: () => "custom GMM settings"},
   {g: "QC", f: "--metadata", t: "text", v: "metadata.csv", nodes: ["fin", "finb"], on: true, h: () => "joined on <code>sampleID</code>"},
-  {g: "Integration", f: "--batch_key", t: "text", v: "sampleID", nodes: ["integ"], req: m => has(m, "integ"), h: () => "obs column scVI corrects for"},
+  {g: "Integration", f: "--batch_key", t: "text", v: "sampleID", nodes: ["integ"], req: m => has(m, "integ"), h: () => "obs column scVI corrects for; <code>none</code>: PCA/UMAP only",
+   dis: bd => bd.o["--integration_sheet"].on ? "the sheet sets it per row" : ""},
+  {g: "Integration", f: "--integration_sheet", t: "text", v: "integration_sheet.csv", nodes: ["integ"], h: () => "several objects, one per row"},
   {g: "Integration", f: "--hvg_strategy", t: "sel", vals: ["cell_nuclei_union", "global"], nodes: ["integ"], h: () => "HVG selection"},
   {g: "Integration", f: "--n_top_genes", t: "text", v: "5000", nodes: ["integ"], h: () => "per group with the union", bad: v => !/^\d+$/.test(v.trim()) && "must be a whole number"},
   {g: "Integration", f: "--hvg_batch_key", t: "text", v: "sampleID", nodes: ["integ"], h: () => "batch-aware HVGs"},
@@ -369,7 +392,8 @@ const OPTS = [
    bad: v => !/^s.+/.test(v.trim()) && "must start with s"},
   {g: "Run", f: "-resume", t: "bool", always: true, on: true, h: () => "reuse cached tasks"},
 ];
-const RUN_NOTE = `<b>Out of memory? It retries.</b> If a task is killed with exit code 130, Nextflow retries it
+const RUN_NOTE = `<b>Use Nextflow 24.04 to 25.10.</b> Nextflow 26.04 and later parse pipelines strictly and reject <code>-entry</code>,
+            so the pipeline refuses to start on them.<br><b>Out of memory? It retries.</b> If a task is killed with exit code 130, Nextflow retries it
             up to 5 times, and its memory is multiplied by the attempt number. Any other error stops the run. Every process uses 1 CPU;
             each step's own needs are under “Files and resources” in the tour.`;
 
@@ -389,7 +413,7 @@ const EX_POSTQC = {heads: EX_HEADS.postqc, extra: EX_CTP, n_obs: 4615, n_vars: 3
   var: ["gene_ids", "feature_type", "gene_name", "mito", "ribo", "hb", "n_counts", "n_cells", "n_counts_raw", "n_cells_raw", "n_counts_spliced", "n_cells_spliced", "n_counts_unspliced", "n_cells_unspliced"], uns: ["cell_or_nuclei", "cell_passed_qc_colors", "cluster_passed_qc_colors", "consensus_floor", "consensus_passed_qc_colors", "consensus_threshold", "consensus_threshold_degenerate", "pass_default_colors", "qc_cluster_colors", "qc_mode", "scautoqc_ranges"], obsm: ["X_umap_qc"], layers: ["ambiguous", "raw", "spliced", "unspliced"]};
 const EX_POOLED = {heads: EX_HEADS.pooled, extra: EX_CTP, n_obs: 38120, n_vars: 36601, obs: ["cell_probability", "droplet_efficiency", "n_counts", "log1p_n_counts", "n_genes", "log1p_n_genes", "percent_mito", "n_counts_mito", "percent_ribo", "n_counts_ribo", "percent_hb", "n_counts_hb", "percent_top50", "n_counts_raw", "log1p_n_counts_raw", "n_genes_raw", "log1p_n_genes_raw", "percent_mito_raw", "n_counts_mito_raw", "percent_ribo_raw", "n_counts_ribo_raw", "percent_hb_raw", "n_counts_hb_raw", "percent_top50_raw", "percent_soup", "n_counts_spliced", "log1p_n_counts_spliced", "n_genes_spliced", "log1p_n_genes_spliced", "percent_mito_spliced", "n_counts_mito_spliced", "percent_ribo_spliced", "n_counts_ribo_spliced", "percent_hb_spliced", "n_counts_hb_spliced", "percent_top50_spliced", "n_counts_unspliced", "log1p_n_counts_unspliced", "n_genes_unspliced", "log1p_n_genes_unspliced", "percent_mito_unspliced", "n_counts_mito_unspliced", "percent_ribo_unspliced", "n_counts_ribo_unspliced", "percent_hb_unspliced", "n_counts_hb_unspliced", "percent_top50_unspliced", "percent_spliced", "qc_cluster", "cell_passed_qc", "consensus_fraction", "cluster_passed_qc", "consensus_passed_qc", "keep_multires", "pass_default", "sampleID", "cell_or_nuclei", "cluster_scrublet_score", "bh_pval", "scrublet_score", "scrublet_score_z", "scrublet_done", "doublet", "stringent_doublet"], var: ["gene_ids", "feature_type", "gene_name", "mito", "ribo", "hb", "n_counts", "n_counts_raw", "n_counts_spliced", "n_counts_unspliced", "n_cells", "n_cells_raw", "n_cells_spliced", "n_cells_unspliced", "cc", "ig", "tcr"]};
 const EX_INTEG = {heads: EX_HEADS.integ, extra: EX_CTP, n_obs: 21612, n_vars: 36601, obs: EX_POOLED.obs, var: [...EX_POOLED.var, "highly_variable", "highly_variable_group"],
-  uns: ["neighbors", "umap"], obsm: ["X_scvi", "X_umap"], obsp: ["connectivities", "distances"]};
+  uns: ["integration_params", "neighbors", "umap"], obsm: ["X_scvi", "X_umap"], obsp: ["connectivities", "distances"]};
 const EX_ABOUT = {   // what a key holds (read from bin/qc.py, bin/finalize_qc.py, bin/integration.py)
   sampleID: "the sample the cell came from", cell_or_nuclei: "from the sample sheet; sets the QC defaults",
   cell_probability: "CellBender: probability that the droplet holds a cell", droplet_efficiency: "CellBender: the droplet's capture efficiency",
@@ -412,7 +436,8 @@ const EX_ABOUT = {   // what a key holds (read from bin/qc.py, bin/finalize_qc.p
   cc: "a cell-cycle gene (left out of scVI training)", ig: "an immunoglobulin gene", tcr: "a T-cell-receptor gene",
   highly_variable: "the gene was used to train scVI", highly_variable_group: "<code>cell_only</code>, <code>nuclei_only</code>, <code>both</code>, <code>global</code> or <code>not_highly_variable</code>",
   "layers:raw": "counts before CellBender", "layers:spliced": "Velocyto spliced counts", "layers:unspliced": "Velocyto unspliced counts", "layers:ambiguous": "Velocyto ambiguous counts",
-  "obsm:X_umap_qc": "a UMAP on the QC metrics, for the per-sample plots", "obsm:X_scvi": "the 20-dimensional scVI latent space", "obsm:X_umap": "UMAP of the scVI neighbour graph",
+  "obsm:X_umap_qc": "a UMAP on the QC metrics, for the per-sample plots", "obsm:X_scvi": "the 20-dimensional scVI latent space", "obsm:X_pca": "<code>EMBED</code> only, instead of <code>X_scvi</code>: up to 50 principal components of the HVGs",
+  "uns:integration_params": "the settings that made this object: <code>method</code> (<code>scvi</code> or <code>pca</code>), <code>batch_key</code>, the subset, cell and HVG counts", "obsm:X_umap": "UMAP of the scVI neighbour graph",
   "obsp:connectivities": "the scVI neighbour graph", "obsp:distances": "distances in that graph",
   "uns:qc_mode": "the <code>--qc_mode</code> used", "uns:scautoqc_ranges": "the cutoffs the GMM found, per metric",
   "uns:consensus_threshold": "<code>multires</code>: the consensus threshold chosen for this sample", "uns:consensus_floor": "<code>--consensus_floor</code>",
@@ -423,7 +448,7 @@ const KEEP_VALS = [["20", "the cell's QC cluster passes even with mitochondrial 
   ["100", "fails every window: not in <code>scautoqc_pooled_filtered.h5ad</code>"]];
 const OUTPUTS = [
   {p: "scautoqc_integrated.h5ad", first: true, by: ["integ"],
-   h: "The final object: every gene, the cells that passed QC except stringent doublets (with <code>--from_scautoqc true</code>, the default, they are dropped here, not only flagged), the scVI embedding and a UMAP.",
+   h: "The final object: every gene, the cells that passed QC except stringent doublets (with <code>--from_scautoqc true</code>, the default, they are dropped here, not only flagged), the scVI embedding and a UMAP. With <code>--batch_key none</code>, a PCA (<code>X_pca</code>) instead of scVI. With an <code>--integration_sheet</code>, each row's object is in <code>6_integration/&lt;name&gt;/</code> instead.",
    peek: {adata: EX_INTEG, about: EX_ABOUT, note: EX_NOTE},
    cols: [["X_scvi", "obsm: 20-dimensional scVI latent space"], ["X_umap", "obsm: UMAP of the scVI neighbour graph"],
           ["highly_variable", "var: the gene was used to train scVI"], ["highly_variable_group", "var: <code>cell_only</code>, <code>nuclei_only</code>, <code>both</code>, <code>global</code> or <code>not_highly_variable</code>"],
@@ -528,6 +553,10 @@ const OUTPUTS = [
              {t: "flat tail", x: 330, y: 220, w: 190, h: 50, p: "The loss has stopped falling: the model has converged."}]}}},
   {p: "6_models/", by: ["integ"], h: "The trained scVI model and the latent embedding, as pickles (written with <code>joblib</code>).",
    peek: {ls: [["scvi_model.pkl", "the trained scVI model: <code>joblib.load</code>"], ["Xscvi_embed.pkl", "<code>X_scvi</code> as an array, cells × 20"]]}},
+  {p: "6_integration/<name>/", by: ["integ"], h: "With an <code>--integration_sheet</code>, one folder per row, named after it; also one per file when <code>only_integrate</code> reads a CSV of objects. Each holds that object's own files, the name added to each.",
+   peek: {ls: [["scautoqc_integrated_<name>.h5ad", "the row's cells, with <code>X_scvi</code> (or <code>X_pca</code>), UMAP and <code>uns['integration_params']</code>"],
+               ["elbo_training_<name>.png", "scVI rows only: the training loss"],
+               ["scvi_model_<name>.pkl, Xscvi_embed_<name>.pkl", "scVI rows only: the model and the embedding"]]}},
   {p: "scautoqc_pooled_basic.h5ad", by: ["finb"], h: "<code>subset</code> mode only: every cell inside your limits, with Scrublet scores and metadata. Nothing removed after the limits."},
   {p: "2_qc_objects/<id>_<id>_subsetted.h5ad", by: ["subset"], h: "<code>subset</code> mode only: one sample's cells inside your limits (the sample ID appears twice in the name)."},
   {p: "scautoqc-reports-<tag>/", by: [], h: "Nextflow's run records, next to the results folder: <code>timeline_&lt;time&gt;.html</code>, <code>report_&lt;time&gt;.html</code>, <code>trace-&lt;time&gt;.txt</code>."},
@@ -544,10 +573,12 @@ const add = (k, list) => list.forEach(e => INDEX.push({k, sets: [], uses: [], ..
 
 add("flag", [
   {lit: "-entry", grp: "Nextflow", m: "Picks the run mode. `main.nf` has no default workflow, so it is required.",
+   warn: "Needs Nextflow 24.04 to 25.10 (`manifest.nextflowVersion`): 26.04's strict parser rejects `-entry`.",
    def: "none (required)", vals: RUN.map(m => m.id).join(" · "), src: "main.nf workflows"},
   {lit: "-profile", grp: "Nextflow", m: "How containers run; `standard` loads the Sanger config only on Sanger systems.",
    def: "standard", vals: "standard · docker · singularity · apptainer · sanger", src: "nextflow.config profiles"},
   {lit: "-resume", grp: "Nextflow", m: "Reuse finished tasks cached in `nf-work/` instead of rerunning them.",
+   warn: "Process names became uppercase in 26-343, and the name is part of a task's hash: resuming a run made before it reruns every step.",
    def: "off", src: "Nextflow; workDir in nextflow.config"},
   {lit: "--SAMPLEFILE", grp: "Inputs", m: "Sample sheet: a CSV whose header has `sampleID`, or a plain list of sample IDs.",
    more: "A header containing `sampleID` switches to the CSV format with paths in columns; otherwise each line is a sample ID resolved against `--ss_prefix` / `--cr_prefix` (legacy). `subset` modes always read a plain ID list.",
@@ -555,6 +586,7 @@ add("flag", [
   {lit: "--ss_prefix", grp: "Inputs", m: "Legacy list: folder holding one STARsolo output folder per sample ID.",
    def: "\"\"", sets: ["sheet"], uses: ["gather"], src: "main.nf createInputChannels()"},
   {lit: "--cr_prefix", grp: "Inputs", m: "Folder holding one Cell Ranger output per sample ID (legacy list, and subset mode).",
+   more: "A sample is `<cr_prefix>/<id>`, or, inside a pooled `multi` run such as 10x Flex, `<cr_prefix>/<run>/outs/per_sample_outs/<id>`. No match, or more than one, stops the run.",
    def: "\"\"", sets: ["sheet", "subset"], uses: ["gather"], src: "main.nf, bin/subset.py"},
   {lit: "--cb_prefix", grp: "Inputs", m: "Legacy list: CellBender folder, read as `<cb_prefix>/<id>/<cellbender_input>`.",
    def: "\"\"", sets: ["sheet"], uses: ["gather"], src: "main.nf createInputChannels()"},
@@ -570,17 +602,20 @@ add("flag", [
   {lit: "--scrublet_path", grp: "Inputs", m: "`after_qc`: folder of Scrublet CSVs, e.g. a `3_doublet_scores/` folder.",
    def: "not declared", sets: ["fin"], src: "main.nf workflow after_qc",
    warn: "Not declared in `nextflow.config`; only `after_qc` reads it."},
-  {lit: "--path_for_scvi", grp: "Inputs", m: "`only_integrate`: one `.h5ad`, or a CSV listing several (one task each).",
+  {lit: "--path_for_scvi", grp: "Inputs", m: "`only_integrate`: one `.h5ad`, or a CSV listing several (one task each, named after its file).",
    def: "\"\"", sets: ["integ"], src: "main.nf workflow only_integrate"},
   {lit: "--limits_csv", grp: "Inputs", m: "`subset`: CSV of `metric,low,high`; cells outside any limit are dropped.",
    def: "example_cutoffs_subset.csv", sets: ["limits"], uses: ["subset"], src: "nextflow.config, bin/subset.py"},
   {lit: "--metadata", grp: "QC", m: "Per-sample metadata CSV, joined to every cell on `sampleID`.",
    def: "\"\"", sets: ["meta"], uses: ["fin", "finb"], src: "main.nf, bin/finalize_qc.py"},
   {lit: "--gather_mode", grp: "QC", m: "Which barcodes are cells when CellBender is given; without CellBender it has no effect.",
-   more: "`cellbender`: CellBender's barcodes. `starsolo`: CellBender ∩ the STARsolo (or Cell Ranger) filtered barcodes. `auto`: `cellbender` for cell samples, `starsolo` for nuclei. Without CellBender, cells are the aligner's filtered barcodes.",
-   def: "cellbender", vals: "auto · cellbender · starsolo", sets: ["gather"], src: "nextflow.config, bin/gather_matrices.py"},
+   more: "`cellbender`: CellBender's barcodes. `intersection`: CellBender ∩ the STARsolo (or Cell Ranger) filtered barcodes. `auto`: `cellbender` for cell samples, `intersection` for nuclei. Without CellBender, cells are the aligner's filtered barcodes. `starsolo`, the old name of `intersection`, still works and logs a warning.",
+   def: "cellbender", vals: "auto · cellbender · intersection", sets: ["gather"], src: "nextflow.config, bin/gather_matrices.py"},
+  {lit: "--keep_genes", grp: "QC", m: "Which genes Gather keeps: `all`, `filtered` (the filtered matrix's genes) or a gene list file.",
+   more: "`filtered` is for 10x Flex: the raw matrix, and so CellBender's output, lists the whole transcriptome, the filtered matrix only the probe-set genes. A list file holds gene IDs or symbols in its first column. The count is kept in `uns['keep_genes']`.",
+   def: "all", vals: "all · filtered · <file>", sets: ["gather"], src: "nextflow.config, bin/gather_matrices.py"},
   {lit: "--qc_mode", grp: "QC", m: "How cell calls become keep/remove; Finalize filters on the matching column.",
-   more: "`original`: mito loop 20/50/80 with a cluster vote. `multires`: one GMM pass plus consensus over clustering resolutions. `combined`: both. `finalize_qc` keeps `good_qc_cluster ≤ 80`, `keep_multires`, or `consensus_pass_auto_filter ≤ 80` respectively.",
+   more: "`original`: mito loop 20/50/80 with a cluster vote. `multires`: one GMM pass plus consensus over clustering resolutions. `combined`: both. `FINALIZE_QC` keeps `good_qc_cluster ≤ 80`, `keep_multires`, or `consensus_pass_auto_filter ≤ 80` respectively.",
    def: "original", vals: "original · multires · combined", sets: ["runqc", "fin"], src: "nextflow.config, bin/qc.py, bin/finalize_qc.py"},
   {lit: "--gmm_cutoff", grp: "QC", m: "Where each GMM cutoff sits: closest (`inner`) or furthest (`outer`) point.",
    def: "inner", vals: "inner · outer", sets: ["runqc"], src: "nextflow.config, bin/qc.py"},
@@ -594,10 +629,14 @@ add("flag", [
    def: "\"\"", vals: "gut · name:model.pkl,…", sets: ["runqc"], src: "nextflow.config, bin/qc.py"},
   {lit: "--metrics_csv", grp: "QC", m: "Your own GMM settings per metric instead of the built-in cell/nuclei ones.",
    more: "Rows like `example_cutoffs_qc.csv`: metric, min, max, scale, side, min_pass_rate. The mito upper bound is still replaced by 20/50/80 in the loop.",
-   warn: "With Cell Ranger (no Velocyto layers), `run_qc` deletes the `percent_spliced` row, so the file must have one or the run stops with a KeyError.",
+   warn: "With Cell Ranger (no Velocyto layers), `RUN_QC` deletes the `percent_spliced` row, so the file must have one or the run stops with a KeyError.",
    def: "\"\"", sets: ["metrics"], uses: ["runqc"], src: "nextflow.config, bin/qc.py"},
-  {lit: "--batch_key", grp: "Integration", m: "obs column scVI corrects for, e.g. `sampleID`. Needed whenever Integrate runs.",
-   def: "\"\"", sets: ["integ"], src: "main.nf, bin/integration.py (--batch, required)"},
+  {lit: "--batch_key", grp: "Integration", m: "obs column scVI corrects for, e.g. `sampleID`; `none` runs `EMBED` (PCA, UMAP) instead of scVI.",
+   warn: "Without it, or an `--integration_sheet`, any mode that integrates stops at the start.",
+   def: "\"\"", sets: ["integ"], src: "main.nf integrationRows(), bin/integration.py"},
+  {lit: "--integration_sheet", grp: "Integration", m: "CSV of objects to make from the pooled object: `name,batch_key,subset_key,subset_values`.",
+   more: "Optional `hvg_batch_key` and `obj` columns. Each row writes to `6_integration/<name>/`; rows without a batch key run `EMBED`. Read by `all`, `after_qc` and `only_integrate`.",
+   def: "\"\"", sets: ["isheet"], uses: ["integ"], src: "nextflow.config, main.nf integrationRows()"},
   {lit: "--hvg_strategy", grp: "Integration", m: "`cell_nuclei_union`: HVGs per cell/nuclei group, then their union; `global`: one set.",
    def: "cell_nuclei_union", vals: "cell_nuclei_union · global", sets: ["integ"], src: "nextflow.config, bin/integration.py"},
   {lit: "--n_top_genes", grp: "Integration", m: "HVGs to select; per group with `cell_nuclei_union`, so the union can be larger.",
@@ -628,6 +667,11 @@ add("column", [
   {lit: "path_to_cellranger", slot: "sample sheet", m: "Cell Ranger folder instead: reads `filtered_feature_bc_matrix.h5`; no Velocyto.", sets: ["sheet"], uses: ["gather"], src: "main.nf createInputChannels()"},
   {lit: "path_to_cellbender", slot: "sample sheet", m: "CellBender folder (recommended): reads `<cellbender_input>` inside it.", sets: ["sheet"], uses: ["gather"], src: "main.nf createInputChannels()"},
   {lit: "cell_or_nuclei", slot: "sample sheet", m: "`cell` or `nuclei`: picks QC defaults. Missing means `cell`.", sets: ["sheet"], uses: ["gather", "runqc"], src: "main.nf createInputChannels()"},
+  // integration sheet
+  {lit: "name", slot: "integration sheet", m: "Required: the object's name, for `6_integration/<name>/` and its files; unique.", sets: ["isheet"], uses: ["integ"], src: "main.nf integrationRows()"},
+  {lit: "batch_key", slot: "integration sheet", m: "This row's scVI batch key; empty or `none` runs `EMBED` (PCA, UMAP) instead.", sets: ["isheet"], uses: ["integ"], src: "main.nf integrationRows()"},
+  {lit: "subset_key, subset_values", slot: "integration sheet", m: "Keep only cells whose `subset_key` column is one of the `;`-separated values.", also: "subset_key subset_values", sets: ["isheet"], uses: ["integ"], src: "main.nf integrationRows(), bin/integration.py"},
+  {lit: "hvg_batch_key, obj", slot: "integration sheet", m: "Optional: this row's `--hvg_batch_key`, and in `only_integrate` the object it reads.", also: "hvg_batch_key obj", sets: ["isheet"], uses: ["integ"], src: "main.nf integrationRows()"},
   // obs: metrics
   {lit: "sampleID", slot: "obs", m: "Sample of each cell; barcodes become `<barcode>-<sampleID>` when pooled.", sets: ["runqc", "subset"], uses: ["pool", "fin", "finb"], src: "bin/qc.py, bin/subset.py, bin/pool_all.py"},
   {lit: "cell_or_nuclei", slot: "obs", m: "Each cell's sample type, copied from the per-sample object when pooling.", sets: ["pool"], uses: ["integ"], src: "bin/pool_all.py"},
@@ -679,10 +723,13 @@ add("column", [
   // obsm, layers, uns
   {lit: "X_scvi", slot: "obsm", m: "20-dimensional scVI latent space (also saved as `Xscvi_embed.pkl`).", sets: ["integ"], src: "bin/integration.py"},
   {lit: "X_umap", slot: "obsm", m: "UMAP of the scVI neighbour graph, `min_dist` 0.3.", sets: ["integ"], src: "bin/integration.py"},
+  {lit: "X_pca", slot: "obsm", m: "`EMBED` only: up to 50 principal components of the scaled HVGs, instead of `X_scvi`.", sets: ["integ"], src: "bin/integration.py run_pca()"},
   {lit: "umap_qc", slot: "obsm", m: "UMAP of the QC metrics, the basis of the per-sample QC plots.", sets: ["runqc"], src: "bin/qc.py via sctk"},
   {lit: "raw", slot: "layers", m: "STARsolo / Cell Ranger counts before CellBender; without CellBender, the same counts as `X`.", sets: ["gather"], uses: ["runqc"], src: "bin/gather_matrices.py"},
   {lit: "spliced, unspliced, ambiguous", slot: "layers", m: "Velocyto counts; only with STARsolo input.", also: "velocyto", sets: ["gather"], uses: ["runqc"], src: "bin/gather_matrices.py"},
   {lit: "scautoqc_ranges", slot: "uns", m: "Per-sample GMM `low` / `high` per metric, plus `n_pass`.", sets: ["runqc"], src: "bin/qc.py"},
+  {lit: "keep_genes", slot: "uns", m: "With `--keep_genes` other than `all`: its mode, source and gene counts before and after.", sets: ["gather"], src: "bin/gather_matrices.py"},
+  {lit: "integration_params", slot: "uns", m: "The integrated object's settings: method (`scvi` or `pca`), batch key, subset, cells, HVGs.", sets: ["integ"], src: "bin/integration.py"},
   {lit: "consensus_threshold", slot: "uns", qm: "multires, combined", m: "Chosen consensus cut-off (one per mito limit in `combined`).", sets: ["runqc"], src: "bin/qc.py"},
   // sample_passqc_df.csv
   {lit: "passQC_count20/50/80", slot: "sample_passqc_df.csv", qm: "original, combined", m: "Cells per sample passing at each mito limit.", also: "passQC_count20 passQC_count50 passQC_count80", sets: ["fin"], src: "bin/finalize_qc.py"},
@@ -694,39 +741,43 @@ add("column", [
 const RDIR = "scautoqc-results-<tag>/";
 add("file", [
   {lit: RDIR, m: "Everything published, in the folder you launched from.", src: "main.nf publishDir"},
-  {lit: "1_gathered_objects/<id>.gene_velo_cellbender.filtered.h5ad", dir: RDIR, m: "One object per sample with a `raw` layer, plus `spliced`, `unspliced`, `ambiguous` with STARsolo. Named the same whatever the inputs.", sets: ["gather"], uses: ["runqc"], src: "main.nf gather_matrices"},
-  {lit: "2_qc_objects/<id>_postqc.h5ad", dir: RDIR, m: "Per-sample object with every QC column; the input `--postqc_path` expects.", sets: ["runqc"], uses: ["dbl", "pool"], src: "main.nf run_qc"},
-  {lit: "2_qc_objects/<id>_<id>_subsetted.h5ad", dir: RDIR, m: "`subset` mode: Cell Ranger cells inside your limits (sample ID appears twice).", sets: ["subset"], uses: ["dbl", "pool"], src: "main.nf subset_object saveAs"},
+  {lit: "1_gathered_objects/<id>.gene_velo_cellbender.filtered.h5ad", dir: RDIR, m: "One object per sample with a `raw` layer, plus `spliced`, `unspliced`, `ambiguous` with STARsolo. Named the same whatever the inputs.", sets: ["gather"], uses: ["runqc"], src: "main.nf GATHER_MATRICES"},
+  {lit: "2_qc_objects/<id>_postqc.h5ad", dir: RDIR, m: "Per-sample object with every QC column; the input `--postqc_path` expects.", sets: ["runqc"], uses: ["dbl", "pool"], src: "main.nf RUN_QC"},
+  {lit: "2_qc_objects/<id>_<id>_subsetted.h5ad", dir: RDIR, m: "`subset` mode: Cell Ranger cells inside your limits (sample ID appears twice).", sets: ["subset"], uses: ["dbl", "pool"], src: "main.nf SUBSET_OBJECT saveAs"},
   {lit: "2_qc_plots_individual/<id>.qc_plot.*.png", dir: RDIR, m: "Per-sample UMAPs, violins and scatters.",
    more: "Always: `metric_vfig`, `metric_ufig`, `good_sfig`, `default_sfig`, `auto_sfig`, `cluster_ufig`. With CellTypist: `ctp_sfig`, `ctp_ufig`. In `multires`: `consensus_ufig`, `consensus_venn`.",
    sets: ["runqc"], src: "bin/qc.py main()"},
-  {lit: "3_doublet_scores/<id>_scrublet.csv", dir: RDIR, m: "Scrublet score and BH p-value per barcode; `--scrublet_path` expects this folder.", sets: ["dbl"], uses: ["fin", "finb"], src: "main.nf find_doublets"},
+  {lit: "3_doublet_scores/<id>_scrublet.csv", dir: RDIR, m: "Scrublet score and BH p-value per barcode; `--scrublet_path` expects this folder.", sets: ["dbl"], uses: ["fin", "finb"], src: "main.nf FIND_DOUBLETS"},
   {lit: "qc_thresholds.csv", dir: RDIR, m: "Every sample's GMM cutoffs in one long table (sample × metric).", sets: ["pool"], src: "bin/pool_all.py"},
   {lit: "scautoqc_pooled.h5ad", dir: RDIR, m: "All cells, all flags, with metadata and Scrublet columns.", sets: ["fin"], src: "bin/finalize_qc.py"},
   {lit: "scautoqc_pooled_filtered.h5ad", dir: RDIR, m: "Only cells that pass, from samples that weren't dropped.", sets: ["fin"], uses: ["integ"], src: "bin/finalize_qc.py"},
   {lit: "sample_passqc_df.csv", dir: RDIR, m: "Pass counts and fractions per sample (see its columns).", sets: ["fin"], src: "bin/finalize_qc.py"},
   {lit: "scautoqc_pooled_basic.h5ad", dir: RDIR, m: "`subset` mode: all cells with Scrublet and metadata; nothing removed.", sets: ["finb"], src: "bin/finalize_qc_basic.py"},
-  {lit: "5_6_qc_plots_overall/", dir: RDIR, m: "`scatterplot_sample_passqc.png`, `barplots_sample_passqc.png`, `elbo_training.png`.", also: "scatterplot_sample_passqc barplots_sample_passqc elbo_training", sets: ["fin"], uses: [], src: "main.nf finalize_qc, integrate"},
-  {lit: "scautoqc_integrated.h5ad", dir: RDIR, m: "Final object: all genes, retained cells, `X_scvi`, neighbours, UMAP, HVG flags.", sets: ["integ"], src: "bin/integration.py"},
+  {lit: "5_6_qc_plots_overall/", dir: RDIR, m: "`scatterplot_sample_passqc.png`, `barplots_sample_passqc.png`, `elbo_training.png`.", also: "scatterplot_sample_passqc barplots_sample_passqc elbo_training", sets: ["fin"], uses: [], src: "main.nf FINALIZE_QC, INTEGRATE"},
+  {lit: "scautoqc_integrated.h5ad", dir: RDIR, m: "Final object: all genes, retained cells, `X_scvi` (`X_pca` with `EMBED`), neighbours, UMAP, HVG flags.", sets: ["integ"], src: "bin/integration.py"},
   {lit: "6_models/scvi_model.pkl, Xscvi_embed.pkl", dir: RDIR, m: "The trained scVI model and the latent embedding, as pickles.", sets: ["integ"], src: "bin/integration.py"},
+  {lit: "6_integration/<name>/", dir: RDIR, m: "One folder per sheet row (or per object of an `only_integrate` CSV): `scautoqc_integrated_<name>.h5ad`, and for scVI its ELBO plot and pickles.", sets: ["integ"], src: "main.nf INTEGRATE, EMBED publishDir"},
   {lit: "scautoqc-reports-<tag>/", m: "Nextflow `timeline_<time>.html`, `report_<time>.html`, `trace-<time>.txt`.", also: "timeline report trace", src: "nextflow.config"},
   {lit: "nf-work/", m: "Nextflow's work directory: task files and cache, needed for `-resume`.", also: "workDir", src: "nextflow.config workDir"},
-  {lit: "scautoqc_pooled0.h5ad", dir: "nf-work/", m: "Pooled object handed to Finalize; not published.", sets: ["pool"], uses: ["fin", "finb"], src: "main.nf pool_all"},
+  {lit: "scautoqc_pooled0.h5ad", dir: "nf-work/", m: "Pooled object handed to Finalize; not published.", sets: ["pool"], uses: ["fin", "finb"], src: "main.nf POOL_ALL"},
   {lit: "<id>_qc_thresholds.csv", dir: "nf-work/", m: "Per-sample GMM cutoffs; kept in `nf-work/` only (not published).",
-   more: "Columns `sample`, `metric`, `low`, `high`, `n_pass`, `n_total`, `pass_rate`, plus an `all_metrics` row. `pool_all` merges them into `qc_thresholds.csv`.",
-   warn: "`after_qc` looks for these in `--postqc_path`, but `run_qc` only publishes `.h5ad` and `.png`, so `qc_thresholds.csv` is skipped there unless you copy them in.",
+   more: "Columns `sample`, `metric`, `low`, `high`, `n_pass`, `n_total`, `pass_rate`, plus an `all_metrics` row. `POOL_ALL` merges them into `qc_thresholds.csv`.",
+   warn: "`after_qc` looks for these in `--postqc_path`, but `RUN_QC` only publishes `.h5ad` and `.png`, so `qc_thresholds.csv` is skipped there unless you copy them in.",
    sets: ["runqc"], uses: ["pool"], src: "bin/qc.py, main.nf publishDir patterns"},
 ]);
 
 add("process", [
-  {lit: "gather_matrices", m: "Lines up each sample's matrices and writes one `.h5ad` with layers.", sets: ["gather"], res: "1 CPU · 8 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/gather_matrices.py"},
-  {lit: "run_qc", m: "Scores eight QC metrics, runs CellTypist, fits GMMs and calls cells/clusters.", sets: ["runqc"], res: "1 CPU · 16 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/qc.py"},
-  {lit: "subset_object", m: "`subset` mode: QC metrics on Cell Ranger output, then your limits.", sets: ["subset"], res: "1 CPU · 8 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/subset.py"},
-  {lit: "find_doublets", m: "Scrublet per sample; stops early if under 20 % of genes have counts.", sets: ["dbl"], res: "1 CPU · 8 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/flag_doublet.py"},
-  {lit: "pool_all", m: "Concatenates every sample into one object and merges the cutoff tables.", sets: ["pool"], res: "1 CPU · max(10 GB, 1.65 GB × samples) × attempt", src: "main.nf memory block, bin/pool_all.py"},
-  {lit: "finalize_qc", m: "Joins metadata and Scrublet, flags doublets and gene sets, filters cells and samples.", sets: ["fin"], res: "1 CPU · (16 GB + 6.5 × input GB) × attempt", src: "main.nf memory block, bin/finalize_qc.py"},
-  {lit: "finalize_qc_basic", m: "`subset` mode: joins metadata and Scrublet, flags doublets; removes nothing.", sets: ["finb"], res: "1 CPU · (16 GB + 6.5 × input GB) × attempt", src: "main.nf memory block, bin/finalize_qc_basic.py"},
-  {lit: "integrate", m: "Selects HVGs and trains scVI (20 latent dims, batch size 256); writes the final object.", sets: ["integ"],
+  {lit: "GATHER_MATRICES", m: "Lines up each sample's matrices and writes one `.h5ad` with layers.",
+   warn: "Process names are uppercase since 26-343: a custom config's `withName:` selectors must use them.", sets: ["gather"], res: "1 CPU · 8 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/gather_matrices.py"},
+  {lit: "RUN_QC", m: "Scores eight QC metrics, runs CellTypist, fits GMMs and calls cells/clusters.", sets: ["runqc"], res: "1 CPU · 16 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/qc.py"},
+  {lit: "SUBSET_OBJECT", m: "`subset` mode: QC metrics on Cell Ranger output, then your limits.", sets: ["subset"], res: "1 CPU · 8 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/subset.py"},
+  {lit: "FIND_DOUBLETS", m: "Scrublet on every sample, including probe-set (10x Flex) data.", sets: ["dbl"], res: "1 CPU · 8 GB × attempt · ≤ 10 at once", src: "main.nf, nextflow.config, bin/flag_doublet.py"},
+  {lit: "POOL_ALL", m: "Concatenates every sample into one object and merges the cutoff tables.", sets: ["pool"], res: "1 CPU · max(10 GB, 1.65 GB × samples) × attempt", src: "main.nf memory block, bin/pool_all.py"},
+  {lit: "FINALIZE_QC", m: "Joins metadata and Scrublet, flags doublets and gene sets, filters cells and samples.", sets: ["fin"], res: "1 CPU · (16 GB + 6.5 × input GB) × attempt", src: "main.nf memory block, bin/finalize_qc.py"},
+  {lit: "FINALIZE_QC_BASIC", m: "`subset` mode: joins metadata and Scrublet, flags doublets; removes nothing.", sets: ["finb"], res: "1 CPU · (16 GB + 6.5 × input GB) × attempt", src: "main.nf memory block, bin/finalize_qc_basic.py"},
+  {lit: "INTEGRATE", m: "Selects HVGs and trains scVI (20 latent dims, batch size 256); writes the final object.", sets: ["integ"],
    res: "1 CPU · max(8, ⌈input GB⌉ × 18 rounded up to 8) GB × attempt · 1 GPU on Sanger (gmem 16000)", src: "main.nf memory block, nextflow.config, bin/integration.py"},
+  {lit: "EMBED", m: "Without a batch key: normalises and scales the HVGs, then PCA, neighbours and UMAP. No GPU.", sets: ["integ"],
+   res: "1 CPU · max(8, ⌈input GB⌉ × 18 rounded up to 8) GB × attempt", src: "main.nf, nextflow.config, bin/integration.py run_pca()"},
 ]);
 }
