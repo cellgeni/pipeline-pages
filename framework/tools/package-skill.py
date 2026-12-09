@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pipeline-pages"
 FRAMEWORK = ["README.md", "PAGE-API.md", "design.md", "CHANGELOG.md", "VERSION", "build.py", "src", "checks", "tools/compare.html"]
-EXAMPLES = ["nf-scautoqc", "nf-demultiplex-matfet", "nf-autoannotate", "nf-larry"]
+EXAMPLES = ["nf-scautoqc", "nf-demultiplex-matfet", "nf-autoannotate"]
 
 
 def files(base, rel):

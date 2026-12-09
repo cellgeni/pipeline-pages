@@ -29,7 +29,6 @@ you build or change a page:
 | `examples/nf-scautoqc/` | Worked example, the reference for 1.0.0: the vertical map (a side lane for a concurrent step and for subset mode's S1/S2), entry points, a page-wide input setup (`ext.js`), three explorers as topics of "Inside the pipeline", peeks in What you get from a real run, Find anything |
 | `examples/nf-demultiplex-matfet/` | Worked example: two analysis modes on the vertical map (one map per mode), Which mode?, one tour per mode |
 | `examples/nf-autoannotate/` | Worked example: entry points whose steps follow the options (`live`), one step per tool, AnnData input views, a default workflow without `-entry` |
-| `examples/nf-larry/` | Worked example: restarts from published files (dashed port wires), a subject colour (`--subj`), three mode explorers and evidence / caveat deep dives in `ext.js` |
 
 ## Two modes: where the page goes
 
@@ -95,7 +94,7 @@ page is theirs. Say which framework version built it (the footer shows it), so a
    logo, links, the pipeline's docs site, credit, identity). Keep asking as the page takes shape.
 
 3. **Make the page folder** where the mode says. Copy the worked example closest to the pipeline (the vertical map, entry points, explorers and peeks →
-   scautoqc; analysis modes → matfet; steps that depend on the options → autoannotate; restarts → larry),
+   scautoqc; analysis modes → matfet; steps that depend on the options → autoannotate),
    then replace all of it: `page.json` first, then in `content.js` the map data → chapters
    (5–9, one box per step) → input views → What you get (with a peek per main output: keys and columns
    from the code or a real run the user gives, values made up and said so) → Run it → glossary; in

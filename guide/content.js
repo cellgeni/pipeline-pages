@@ -74,7 +74,7 @@ const CHAPTERS = [
     io: [["Reads", "a worked example in <code>examples/</code>, and <code>framework/design.md</code>"],
          ["Writes", "<code>docs-page/&lt;pipeline&gt;/</code> (in a site, <code>pages/&lt;pipeline&gt;/</code>): <code>page.json</code>, <code>content.js</code>, <code>scenes.js</code>, <code>body.html</code>; <code>ext.js</code>, <code>ext.css</code> when the page needs its own sections"]],
     why: "<b>Data, not layout.</b> The folder holds only what is true of this pipeline. The framework draws the map, the tour, the outputs and the command builder, so every page works the same way.",
-    rule: "closest example: the vertical map and peeks → nf-scautoqc; analysis modes → nf-demultiplex-matfet; steps that follow the options → nf-autoannotate; restarts → nf-larry",
+    rule: "closest example: the vertical map and peeks → nf-scautoqc; analysis modes → nf-demultiplex-matfet; steps that follow the options → nf-autoannotate",
     scene: sceneWrite },
   { short: "Build", nodes: ["build"], tag: "Python 3.8+, standard library only",
     t: "Build one HTML file",
@@ -198,7 +198,7 @@ const CHAPTERS = [
   &lt;div data-pd="tour"&gt;&lt;/div&gt;
 &lt;/section&gt;`}},
   {p: "docs-page/<pipeline>/ext.js, ext.css", by: ["write"],
-   h: "The sections only this pipeline needs: nf-scautoqc's input setup bar and its three explainers, nf-larry's evidence and first tasks. When a second page needs the same thing, it moves into the core."},
+   h: "The sections only this pipeline needs: nf-scautoqc's input setup bar and its three explainers. When a second page needs the same thing, it moves into the core."},
   {p: "docs-page/<pipeline>/CHANGELOG.md", by: ["check"],
    h: "A dated entry for every change: which version of the pipeline the page describes, and which framework built it.",
    peek: {lab: "An entry's heading", code: "", text: `## 2026-12-04 · describes nf-scautoqc, branch main, container 26-177 (2026-11) · framework 1.0.0`}},

@@ -7,8 +7,8 @@
   framework's core) and What you get (the built page, the homepage, the page folder's files, with excerpts
   from nf-scautoqc). Shorter than a pipeline page: no Run it, no explorers, no Find anything.
 - **What a page holds:** a section after the tour: the core every page has (map and tour, inputs, What you get,
-  Run it), then four sections pipelines got for what they needed explaining, each linking to its page (Which mode
-  do I need?, nf-demultiplex-matfet; explainers, nf-scautoqc; measured evidence, nf-larry; Find anything,
+  Run it), then three sections pipelines got for what they needed explaining, each linking to its page (Which mode
+  do I need?, nf-demultiplex-matfet; explainers, nf-scautoqc; Find anything,
   nf-autoannotate). The Ask step now says the page's own sections are decided there.
 - **Moved to the skill repo** (`cellgeni/pipeline-pages`, `guide/`), published as its Pages site's front page.
   It now describes the standalone page first: the folder `docs-page/<pipeline>/` beside the pipeline and the one
