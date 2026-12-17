@@ -1,5 +1,9 @@
 # nf-autoannotate page
 
+## 2026-12-17 · framework 1.0.1
+
+- **Favicon redrawn for a browser tab** (design.md §11, Favicon): the solid query dot branching to three label tags, with thicker lines, made for 16 px. It switches to the dark colours in a dark browser.
+
 ## 2026-12-07 · framework 1.0.0
 
 - **New colours:** moss (#536521 / dark #b4c67a), with the shared ochre gold, picked from rendered options; the old pair was too close to nf-larry's violet. The favicon follows.

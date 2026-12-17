@@ -51,7 +51,7 @@ once across all of them; the build stops on a duplicate unless `page.json` lists
 | `listed` | | `false` keeps a page off the homepage (no card, no map entry); for a page that isn't a pipeline, like the framework's own guide |
 | `credit`, `team` | | the footer line; `team` defaults to the site's, and a page on its own has none (`sources` is no longer shown) |
 | `colors` | | `{light: {...}, dark: {...}}` with only `accent`, `accent-2`, `accent-soft`, `gold`, `gold-soft`, `subj`, `subj-2`, `subj-soft` |
-| `favicon` | | an SVG string |
+| `favicon` | | an SVG string, drawn for 16 px: 32×32 viewBox, dark colours under `prefers-color-scheme` (design.md §11, Favicon); the build warns otherwise |
 | `overrides` | | top-level names the page redeclares on purpose |
 | `assets` | | files a page uses: `[{src, as, inline}]`, `src` in the page folder. `inline: true` (images) puts the file in the page as a data URI, `PD_ASSETS[as]`, so the page stays one file (nf-larry's report screenshot); otherwise it is copied beside the built page |
 

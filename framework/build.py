@@ -117,6 +117,26 @@ def site_of(page_dir):
     return (root, read_site(root)) if in_site else (None, {})
 
 
+def favicon_warnings(svg):
+    """What a favicon breaks of design.md §11's checkable rules: drawn for 16 px in a 32×32 viewBox, nothing
+    thinner than 1 px, colours that follow a dark tab bar. Whether it reads, and stands apart from the
+    site's others, only a look at real size can tell."""
+    out = []
+    if not re.search(r"""viewBox=['"]0 0 32 32['"]""", svg):
+        out.append("its viewBox isn't 0 0 32 32 (2 units = 1 px at 16 px)")
+    thin = [w for w in re.findall(r"stroke-width[=:]['\"]?([\d.]+)", svg) if float(w) < 1.8]
+    if thin:
+        out.append(f"a stroke under 1.8 units ({', '.join(sorted(set(thin)))}): under 1 px at 16 px")
+    small = [r for r in re.findall(r"""\br=['"]([\d.]+)""", svg) if float(r) < 2.5]
+    if small:
+        out.append(f"a dot under r 2.5 ({', '.join(sorted(set(small)))}): it blurs at 16 px")
+    if "prefers-color-scheme" not in svg:
+        out.append("no dark colours (@media (prefers-color-scheme:dark) in an SVG <style>)")
+    if "currentColor" in svg:
+        out.append("currentColor: a favicon has no page around it, so it is black")
+    return out
+
+
 def build(page_dir, out=None):
     page_dir = Path(page_dir).resolve()
     page = json.loads(read(page_dir / "page.json"))
@@ -157,6 +177,8 @@ def build(page_dir, out=None):
         css += f"\n/* ═════════════ {page_dir.name}/ext.css ═════════════ */\n" + ext_css
 
     favicon = page.get("favicon")
+    for w in favicon_warnings(favicon) if favicon else []:
+        print(f"warning: {page_dir.name}/page.json favicon: {w} (design.md §11, Favicon)", file=sys.stderr)
     icon = f'<link rel="icon" href="data:image/svg+xml,{quote(favicon, safe=" =:/,")}">\n' if favicon else ""
     describes = page.get("describes", "")
     html = f"""<!doctype html>

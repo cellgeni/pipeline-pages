@@ -1,5 +1,9 @@
 # nf-demultiplex-matfet page
 
+## 2026-12-17 · framework 1.0.1
+
+- **Favicon redrawn for a browser tab** (design.md §11, Favicon): six bigger berry cells, the divider and one hollow gold cell, made for 16 px. It switches to the dark colours in a dark browser.
+
 ## 2026-12-07 · describes nf-demultiplex-matfet, branch main (3832e4b) · framework 1.0.0
 
 Moved to the vertical map, given peeks in What you get, and checked against `main` (3832e4b), where fetal mode is

@@ -429,7 +429,7 @@ lighter, so cards and bands stay apart. A page's dark accent and gold are its ow
     refined-flat when drawn large. Use it in exactly four places: large beside the hero text (builds
     once on load, then still), small on a hairline above each section head, in the tour's step dots
     (steps already passed filled, the current one larger and ringed, the rest hollow), and in empty
-    states. A tool without a logo uses the glyph as its header mark and favicon.
+    states. A tool without a logo uses the glyph as its header mark, and its favicon is redrawn from it.
   - **Tool colours:** the tool's own `--accent` / `--gold` pair; the neutrals stay shared. Take the
     pair from the tool: its logo if it has one, otherwise its subject or main output. Darken
     light-theme values until text passes AA (≥ 4.5 : 1 on `bg`, `surface`, `surface-2` and the soft
@@ -447,13 +447,30 @@ lighter, so cards and bands stay apart. A page's dark accent and gold are its ow
   table cells `nowrap`.
 - **Header** *(core, from page.json and site.json)*: left, in a site, a breadcrumb back to its homepage ("CellGenIT pipelines /"),
   then a small SVG logo redrawn from the project's own logo
-  (simplified so it still reads at ~30 px), coloured with variables, plus the name; the same mark as a
-  favicon. Right, 34 px round outline buttons, always in this order: the **GitHub** repository
-  (logo only), the pipeline's **Docs** site when it has one (parameters and usage, e.g.
+  (simplified so it still reads at ~30 px), coloured with variables, plus the name. The favicon is redrawn
+  from that mark for a browser tab (next rule), not the mark shrunk. Right, 34 px round outline buttons,
+  always in this order: the **GitHub** repository (logo only), the pipeline's **Docs** site when it has one (parameters and usage, e.g.
   `cellgeni.github.io/<pipeline>/`), then icon + one word where an icon can't name it (Paper, Method),
   then the sun/moon theme toggle. Tooltips and `aria-label`s carry full names; icons use
   `currentColor`; labels hide on phones. Cite the paper in the intro too. The page explains how the
   pipeline works; the Docs site is the reference for every parameter, so link to it rather than copy it.
+- **Favicon** (`page.json` `favicon`): the header mark **redrawn for 16 px**, never the mark shrunk. A
+  logo that reads at 30 px turns to mush in a tab: thin strokes vanish, small dots blur, and guides in one
+  site look alike side by side. Keep the logo's idea (the one shape a reader would name) and drop the rest.
+  - `viewBox="0 0 32 32"`, so 2 units = 1 px at 16 px, and fill the box (1–2 units of margin).
+  - **Two or three shapes**, and **one solid shape in the accent** that carries it. Outlines alone read
+    as grey at 16 px.
+  - **Nothing under ~2 px at 16 px**: a shape at least 2 px across (dots r ≥ 2.6 units), a gap at least
+    2 units, a stroke at least 1 px (≥ 2 units, 2.2 for a light stroke on a light fill; 1.8 for a hairline
+    divider). Fewer, bigger dots beat many small ones (nf-demultiplex-matfet: 6, not 7).
+  - A light cut-out (white dot or gap) in the solid shape is the cheapest detail that still shows.
+  - **Dark tabs:** the colours sit in classes in an SVG `<style>`, with dark values under
+    `@media (prefers-color-scheme:dark)` (the theme's dark accent, and a dark fill for what was white),
+    so the icon stays visible on a dark tab bar. No `currentColor`: a favicon has no page around it.
+  - **Distinct in the site:** next to the other guides' favicons at 16 px, light and dark, each must be
+    told apart by shape alone, not only by hue.
+  - Settle it with the identity (§1): show options at 16 px and 32 px, light and dark, beside the site's
+    other favicons. The built examples (`examples/*/page.json`) show the pattern.
 - **Intro:** H1 = the pipeline's name; subtitle = its repository description (serif, muted); no
   tagline or motto; one sentence that cites the paper. Then a **four-beat story** across the
   page width: numbered panels with arrows showing what happens to the data (e.g. droplets → QC per
@@ -491,7 +508,8 @@ lighter, so cards and bands stay apart. A page's dark accent and gold are its ow
    `rule`; use `parts` only where one process does two things. Read versions and defaults from config.
 5. One scene per chapter (part), refined-flat style; an input view per input file; glossary terms;
    a mode explorer, as a topic of "Inside the pipeline", for each setting whose effect isn't obvious.
-6. Operation motif in its four places and the tool's accent / gold pair, AA-checked in both themes.
+6. Operation motif in its four places and the tool's accent / gold pair, AA-checked in both themes; a
+   favicon redrawn for 16 px (§11), told apart from the site's others in light and dark tabs.
 7. Intro story and give / run / get card; Which mode? if it has analysis modes; the tour's overview and
    lit path with tabs; What you get with a peek per main output (keys or columns from the code or a real
    run, values made up and said so); Run it with its entry points and command builder; Find anything at

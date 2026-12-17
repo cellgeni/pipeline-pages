@@ -3,6 +3,16 @@
 Versions follow `VERSION`. While 0.x, a minor version may need page edits. From 1.0.0: major = pages must
 change (with a migration note here), minor = a new optional feature, patch = a visual or bug fix.
 
+## 1.0.1 · 2026-12-17
+
+- **Favicons drawn for 16 px** (design.md §11, Favicon; SKILL.md step 5). A favicon is no longer the header
+  mark shrunk: it is redrawn for a tab, in a 32×32 viewBox, with two or three shapes and one solid in the
+  accent, nothing under ~2 px at 16 px, and dark colours under `prefers-color-scheme` in an SVG `<style>`. It
+  is picked with the identity, at 16 and 32 px in light and dark, next to the site's other favicons, so each
+  stands apart in a row of tabs. `build.py` warns (doesn't stop) when a favicon has another viewBox, a stroke
+  under 1.8 units, a dot under r 2.5, no dark colours or `currentColor`. The three examples have new favicons.
+  Pages need no change, but an old favicon now warns until it is redrawn.
+
 ## 1.0.0 · 2026-12-09
 
 From porting nf-larry and reviewing nf-scautoqc. All four pages now build from the core; from here the

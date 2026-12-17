@@ -66,7 +66,7 @@ Then `python3 -m http.server 8766 -d dist` and open <http://localhost:8766/>.
 
 ## Versions
 
-The framework is at **1.0.0** (not yet released). From 1.0.0, a new major version means pages need
+The framework is at **1.0.1**. From 1.0.0, a new major version means pages need
 editing (the changelog says how), a minor version adds something optional, and a patch fixes something.
 
 ## Publishing

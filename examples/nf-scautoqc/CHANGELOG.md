@@ -1,5 +1,9 @@
 # nf-scautoqc page
 
+## 2026-12-17 · framework 1.0.1
+
+- **Favicon redrawn for a browser tab** (design.md §11, Favicon): the funnel as one solid teal shape under three dots, one per cell colour, made for 16 px. It switches to the dark colours in a dark browser.
+
 ## 2026-12-09 · describes nf-scautoqc 26-343, branch main (12e348d), container 26-177 · framework 1.0.0
 
 - **Integration sheet:** `--integration_sheet` sits in the Integrate card, like the other optional files, and

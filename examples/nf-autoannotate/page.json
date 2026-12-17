@@ -47,5 +47,5 @@
       "gold-soft": "#33291a"
     }
   },
-  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'><path d='M13.4 22 C17 22 17 9 21 9 M13.4 22 H21 M13.4 22 C17 22 17 35 21 35' fill='none' stroke='#536521' stroke-width='1.3'/><circle cx='9' cy='22' r='4.6' fill='#536521'/><path d='M21 9 L24.5 5.5 H35.6 Q37 5.5 37 6.9 V11.1 Q37 12.5 35.6 12.5 H24.5 Z' fill='#eef1e2' stroke='#536521' stroke-width='1.3'/><path d='M21 22 L24.5 18.5 H35.6 Q37 18.5 37 19.9 V24.1 Q37 25.5 35.6 25.5 H24.5 Z' fill='#eef1e2' stroke='#536521' stroke-width='1.3'/><path d='M21 35 L24.5 31.5 H35.6 Q37 31.5 37 32.9 V37.1 Q37 38.5 35.6 38.5 H24.5 Z' fill='#eef1e2' stroke='#536521' stroke-width='1.3'/></svg>"
+  "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><style>.a{fill:#536521}.l{stroke:#536521}.t{fill:#eef1e2;stroke:#536521}@media (prefers-color-scheme:dark){.a{fill:#b4c67a}.l{stroke:#b4c67a}.t{fill:#2b3120;stroke:#b4c67a}}</style><path class='l' d='M9 16 C14 16 13 5.5 18 5.5 M9 16 H18 M9 16 C14 16 13 26.5 18 26.5' fill='none' stroke-width='2.2'/><circle class='a' cx='6.5' cy='16' r='5.2'/><rect class='t' x='17.5' y='2.2' width='13' height='6.6' rx='2' stroke-width='2'/><rect class='t' x='17.5' y='12.7' width='13' height='6.6' rx='2' stroke-width='2'/><rect class='t' x='17.5' y='23.2' width='13' height='6.6' rx='2' stroke-width='2'/></svg>"
 }
