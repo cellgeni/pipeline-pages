@@ -12,6 +12,9 @@ change (with a migration note here), minor = a new optional feature, patch = a v
   stands apart in a row of tabs. `build.py` warns (doesn't stop) when a favicon has another viewBox, a stroke
   under 1.8 units, a dot under r 2.5, no dark colours or `currentColor`. The three examples have new favicons.
   Pages need no change, but an old favicon now warns until it is redrawn.
+- **Merging publishes** (SKILL.md, CellGenIT mode): a new page has `"public": true`, so its pull request shows
+  it and the merge puts it live; `false` only for a page the user wants merged but not live yet. An agent still
+  never switches an existing page from `false` to `true` unasked.
 
 ## 1.0.0 · 2026-12-09
 

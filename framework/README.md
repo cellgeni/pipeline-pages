@@ -71,4 +71,5 @@ editing (the changelog says how), a minor version adds something optional, and a
 
 ## Publishing
 
-A page is published on GitHub Pages only when its `page.json` says `"public": true`. None is public yet.
+A page is published on GitHub Pages only when its `page.json` says `"public": true`. In CellGenIT mode a new
+guide's pull request sets it, so merging the guide publishes it.

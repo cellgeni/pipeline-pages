@@ -56,8 +56,9 @@ make no branch or pull request unless asked. Below, `<fw>` is the mode's framewo
    (`git submodule update --init`); a leading `+` means it isn't at the pinned commit, so stop and ask. Read
    `pipeline-pages/framework/design.md` and `PAGE-API.md` from there, not from the copy this skill came in: if the two
    versions differ, the site's is the one that builds this page.
-3. **Read, interview, write the page** (the workflow below). In `page.json`: `"public": false` unless the
-   user says the page may be published; no `home` or `team`. Leave the framework alone: a change the page
+3. **Read, interview, write the page** (the workflow below). In `page.json`: `"public": true` for a new page,
+   so merging it publishes it (`false` only if the user wants it merged but not live yet; an update keeps
+   the page's value); no `home` or `team`. Leave the framework alone: a change the page
    needs in the core is a pull request to `cellgeni/pipeline-pages`, not an edit inside the submodule.
 4. **Build the whole site and check.** `--site .` catches a homepage card that doesn't build. Run the
    checks on the new page (desktop and phone) and on `dist/index.html`. Add the page's `CHANGELOG.md` entry.
@@ -72,7 +73,8 @@ make no branch or pull request unless asked. Below, `<fw>` is the mode's framewo
    and what the reviewer should look at (the interview's decisions, values taken from a run). CI builds and
    checks every page on the PR, then comments a link to a preview of the built site; a PR from a fork gets
    only the `site` artifact.
-8. **Never merge** and never set `"public": true` on your own: both are the reviewer's and the user's.
+8. **Never merge:** that is the reviewer's and the user's. Merging publishes a page that is `"public": true`,
+   so never switch an existing page from `false` to `true` without the user asking.
 
 ### Standalone mode
 
