@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pipeline-pages"
-FRAMEWORK = ["README.md", "PAGE-API.md", "design.md", "CHANGELOG.md", "VERSION", "build.py", "src", "checks", "tools/compare.html"]
+FRAMEWORK = ["README.md", "PAGE-API.md", "design.md", "CHANGELOG.md", "VERSION", "build.py", "src", "checks", "tools/compare.html", "tools/colour-distance.py"]
 EXAMPLES = ["nf-scautoqc", "nf-demultiplex-matfet", "nf-autoannotate"]
 
 

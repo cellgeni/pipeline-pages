@@ -434,6 +434,12 @@ lighter, so cards and bands stay apart. A page's dark accent and gold are its ow
     pair from the tool: its logo if it has one, otherwise its subject or main output. Darken
     light-theme values until text passes AA (≥ 4.5 : 1 on `bg`, `surface`, `surface-2` and the soft
     fills); the soft fills keep the sampled hue. The colour roles stay the same whatever the hue.
+    **In a site, the accent must stand apart from every other guide's**, light and dark: the homepage puts
+    their cards side by side and a browser their tabs. Measure, don't eyeball: `tools/colour-distance.py
+    <site> '<light>' '<dark>'` gives the ΔE00 to each guide, and under 20 in either theme is too close
+    (CellGenIT's berry nf-demultiplex-matfet and brick PaSTa are 16–18 apart, and look alike). Then take
+    another hue, even if the tool's logo suggests this one, and show the options next to the site's
+    existing guides (§1).
   - **Subject colour (optional):** one more hue, `--subj` / `--subj-2` / `--subj-soft`, for the
     tool's own subject objects only (e.g. barcodes, cells and clones in nf-larry), never for roles
     accent, gold or warn already hold. AA-checked in both themes like the pair.

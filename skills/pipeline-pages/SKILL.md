@@ -118,6 +118,9 @@ page is theirs. Say which framework version built it (the footer shows it), so a
    first, and wait for the answer. Don't choose for them to finish sooner, even when one option is
    clearly best or is the one already built. Put the pick in `page.json` (`colors`, `favicon`) and
    `scenes.js` (`motifGlyph`, `motifMark`). Delete the shell only after they have picked.
+   **In a site, the colours must differ from every other guide's** (`<fw>/design.md` §11, Tool colours):
+   run `python3 <fw>/tools/colour-distance.py . '<light accent>' '<dark accent>'` on each option and drop any
+   under 20 from an existing guide; show the rest beside the site's guides, so the user sees the row they join.
    **The favicon is its own drawing**, not the header mark shrunk (`<fw>/design.md` §11, Favicon): a
    32×32 viewBox, two or three shapes with one solid in the accent, nothing under ~2 px at 16 px, dark
    colours under `prefers-color-scheme`. Show it at 16 and 32 px in light and dark, next to the site's
